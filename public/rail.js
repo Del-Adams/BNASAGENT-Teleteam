@@ -48,7 +48,7 @@
   var cache={};var lastU=0;var listeners=[];var syncing=null;var dead=false;
   function col(c){return cache[c]||(cache[c]={})}
   function clone(v){return v==null?v:JSON.parse(JSON.stringify(v))}
-  function notify(){listeners.forEach(function(l){try{l()}catch(e){console.error(e)}})}
+  var nT=null;function notify(){if(nT)return;nT=setTimeout(function(){nT=null;listeners.slice().forEach(function(l){try{l()}catch(e){console.error(e)}})},60)}
   function req(url,opt){opt=opt||{};opt.headers=Object.assign({'content-type':'application/json',authorization:'Bearer '+token},opt.headers||{});
     return fetch(url,opt).then(function(r){if(r.status===401){if(!dead){dead=true;signOut()}throw {code:'unauthenticated'}}return r.json().then(function(j){if(!r.ok)throw {code:r.status===413?'quota_exceeded':'unavailable',message:j.error};return j})})}
   function sync(){if(syncing)return syncing;syncing=(function loop(){return req('/api/sync?since='+lastU).then(function(j){var ch=false;j.rows.forEach(function(r){var m=col(r.col);if(r.data==null)delete m[r.id];else m[r.id]=r.data;if(r.u>lastU)lastU=r.u;ch=true});if(ch)notify();if(j.more)return loop()})})().catch(function(e){if(e&&e.code!=='unauthenticated')console.warn('sync',e)}).then(function(){syncing=null});return syncing}

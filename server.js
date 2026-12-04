@@ -19,7 +19,7 @@ let db;
 if (process.env.DATABASE_URL) {
   const { Pool } = require('pg');
   const ssl = /sslmode=require/.test(process.env.DATABASE_URL) || process.env.PGSSL === '1' ? { rejectUnauthorized: false } : false;
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl, max: 5 });
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl, max: 20 });
   db = {
     async init() {
       await pool.query(`CREATE TABLE IF NOT EXISTS docs(
@@ -106,7 +106,7 @@ function slow(ip) { const t = tries.get(ip) || { n: 0, at: 0 }; if (Date.now() -
 async function apply(role, op) {
   const { col, id } = op;
   if (!COLS.has(col) || typeof id !== 'string' || !id || id.length > 120) throw 403;
-  const cur = await db.get(col, id);
+  const cur = role.admin && op.op !== 'update' ? null : await db.get(col, id);
   let next;
   if (op.op === 'delete') next = null;
   else if (op.op === 'set') next = op.data && typeof op.data === 'object' ? op.data : null;
@@ -167,7 +167,8 @@ async function api(req, res, url) {
     const b = await body(req);
     const ops = Array.isArray(b.ops) ? b.ops.slice(0, 500) : [];
     const out = [];
-    for (const op of ops) { try { await apply(role, op); out.push(0); } catch (e) { out.push(typeof e === 'number' ? e : 500); if (typeof e !== 'number') console.error(e); } }
+    const run = op => apply(role, op).then(() => 0, e => { if (typeof e !== 'number') console.error(e); return typeof e === 'number' ? e : 500; });
+    for (let i = 0; i < ops.length; i += 20) out.push(...await Promise.all(ops.slice(i, i + 20).map(run)));
     return send(res, 200, { results: out });
   }
   if (url.pathname === '/api/nextnum' && req.method === 'POST') return send(res, 200, { n: await db.nextNum() });
