@@ -227,6 +227,7 @@ td.num{font-variant-numeric:tabular-nums;color:var(--mut)}
 .dstat .row{display:flex;align-items:center;gap:12px}
 .dstat h2{margin:0;font-size:20px;letter-spacing:-.02em;flex:1}
 .dstat .big{font-size:34px}
+.stc-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:14px}.stc-h .hint{font-size:13px}.stc{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;max-height:230px;overflow:auto;padding:2px}.stck{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);cursor:pointer;font-weight:500;font-size:14px}.stck input{width:18px;height:18px;accent-color:#ff6a1f;flex:none}.stck:has(input:checked){border-color:#ff6a1f}.stck .av{width:26px;height:26px;font-size:11px}
 .dfil{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .dfil .seg{flex:1 1 auto}.dfil .dlt{flex:1 1 100%}.dfil .dlt select,#ltSel{width:100%;flex:1;min-width:0;max-width:none;background:transparent;border:0;color:inherit;font:inherit;font-weight:600;padding:0;outline:0}#ltSel option{background:var(--card,#1a1a1d);color:var(--ink,#fff)}.dfil .seg button{flex:1;padding:9px 8px}
 .dc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border:1px solid var(--line);border-radius:20px;padding:14px 14px 12px 18px;background:var(--panel);margin-bottom:10px}
@@ -373,7 +374,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ico=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const PAL=['#ff6a1f','#3d8bff','#2fbf7a','#e0a000','#a06bff','#1fb5c9','#e8508a','#7d8794','#6aa832','#d9773a'];
-const DEF={statuses:[{code:'INC',label:'',color:'#3d8bff'},{code:'CBR',label:'Call back request',color:'#ffb300'},{code:'CBC',label:'',color:'#2fbf7a'},{code:'KOR',label:'',color:'#a06bff'},{code:'NA',label:'No answer',color:'#8a94a3'},{code:'BUSY',label:'Busy line',color:'#1fb5c9'},{code:'WN',label:'Wrong number',color:'#ef3b2d'},{code:'DNC',label:'Do not call',color:'#7a7a80'}],leads:['1 DAY RETENTION','3 DAYS RETENTION','7 DAYS RETENTION','NEW PLAYER','INACTIVE PLAYER','RETURNING PLAYER','VIP PLAYER'],staff:['Mar Ele Rollo','Herwin Bacordo','Staff 3','Staff 4','Staff 5','Staff 6','Staff 7','Staff 8','Staff 9','Staff 10','Staff 11'].map((n,i)=>({id:'st'+(i+1),name:n}))};
+const DEF={statuses:[{code:'INC',label:'',color:'#3d8bff'},{code:'CBR',label:'Call back request',color:'#ffb300'},{code:'CBC',label:'',color:'#2fbf7a'},{code:'KOR',label:'',color:'#a06bff'},{code:'NA',label:'No answer',color:'#8a94a3'},{code:'BUSY',label:'Busy line',color:'#1fb5c9'},{code:'WN',label:'Wrong number',color:'#ef3b2d'},{code:'DNC',label:'Do not call',color:'#7a7a80'}],leads:['1 DAY RETENTION','3 DAYS RETENTION','7 DAYS RETENTION','NEW PLAYER','INACTIVE PLAYER','RETURNING PLAYER','VIP PLAYER'],staff:['Tele Diane','Tele Anna','Tele Bea','Tele Carla','Tele Ella','Tele Faith','Tele Gwen','Tele Hazel','Tele Ivy','Tele Jane','Tele Kim'].map((n,i)=>({id:'st'+(i+1),name:n}))};
 let leads=[],subs=[],cfg=DEF,acts=[],db=null,user=null,me={id:'local'},names={},canAdmin=true,isOwn=false,links={},pend=[],WR=null,local=true,loaded=false,dirty=false;
 const V={lt:'',df:'todo',dq:'',dn:40,nf:'todo',nq:'',npage:1,peek:null,draft:{},me:'',tab:'subs',view:'table',q:'',date:'',group:'lead',gsel:null,stF:null,mine:false,closed:new Set,pages:{},per:10,sel:new Set,open:null};
 try{const p=JSON.parse(localStorage.getItem('buenas-ui')||'{}');Object.assign(V,{view:p.view||V.view,group:p.group||V.group,per:p.per||V.per})}catch(e){}
@@ -752,17 +753,18 @@ function addNums(){let csv='';
   modal(`<div class="mh"><h2>Add numbers</h2><button class="x" data-a="close" aria-label="Close">${ico('x')}</button></div><form class="form" id="fNums">
 <label class="full">Paste numbers <span class="hint">One per line. Name is optional: 9171234567, Juan, Dela Cruz</span><textarea name="txt" style="height:150px" placeholder="9171234567&#10;9187654321, Maria, Santos"></textarea></label>
 <label class="full">Or upload a CSV <span class="hint">Columns: mobile, first name, last name, type of leads, staff (staff column assigns by name)</span><input type="file" name="f" accept=".csv,text/csv" style="padding:9px 12px"></label>
-<label>Assign to<select name="to"><option value="__split">Split evenly among all ${cfg.staff.length} staff</option>${cfg.staff.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>
+<div class="full"><div class="stc-h"><b>Assign to</b> <span class="hint" id="stcN"></span><span style="flex:1"></span><button type="button" class="btn sm" id="stAll">Select all</button><button type="button" class="btn sm" id="stNone">Clear</button></div><div class="stc">${cfg.staff.map(x=>`<label class="stck"><input type="checkbox" name="to" value="${esc(x.id)}" checked>${av(x.name)}<span>${esc(x.name)}</span></label>`).join('')}</div></div>
 <label>Type of leads<select name="lead">${leadOpts('')}</select></label>
 <label class="full" style="flex-direction:row;align-items:center;font-weight:500"><input type="checkbox" name="re" style="width:20px;height:20px;accent-color:#ff6a1f"> Reassign numbers already allotted to someone else</label>
 <p class="full warn" id="nprev">Paste numbers or choose a file.</p>
 <div class="foot full"><button type="button" class="btn" data-a="close">Cancel</button><button class="btn pri" id="nGo">Assign numbers</button></div></form>`);
   const f=$('#fNums');const ex=new Map(leads.map(l=>[l.id,l]));
+  const stc=()=>{const n=f.querySelectorAll('[name=to]:checked').length;$('#stcN').textContent=n===cfg.staff.length?'· all '+n+' staff (split evenly)':n>1?'· '+n+' staff selected (split evenly)':n===1?'· 1 staff selected':'· none selected'};stc();f.querySelectorAll('[name=to]').forEach(c=>c.onchange=stc);$('#stAll').onclick=()=>{f.querySelectorAll('[name=to]').forEach(c=>c.checked=true);stc()};$('#stNone').onclick=()=>{f.querySelectorAll('[name=to]').forEach(c=>c.checked=false);stc()};
   const prev=()=>{const r=rowsFrom(f.txt.value,csv);const u=[...new Map(r.map(x=>[x.mobile,x])).values()];const had=u.filter(x=>ex.has('m'+x.mobile)).length;$('#nprev').textContent=u.length?`${u.length} numbers found${r.length>u.length?' ('+(r.length-u.length)+' repeated in the list)':''}. ${had} already allotted — ${f.re.checked?'they will be reassigned':'they will be skipped'}.`:'Paste numbers or choose a file.';return u};
   f.txt.oninput=prev;f.re.onchange=prev;f.f.onchange=async()=>{csv=f.f.files[0]?await f.f.files[0].text():'';prev()};
   f.onsubmit=async e=>{e.preventDefault();e.stopPropagation();let u=prev();if(!u.length)return;if(u.length>3000){u=u.slice(0,3000);toast('Only the first 3,000 numbers are added per batch')}
-    const to=f.to.value,lead=f.lead.value,re=f.re.checked;const byName=new Map(cfg.staff.map(x=>[x.name.toLowerCase(),x.id]));
-    const order=[...cfg.staff].sort((a,b)=>leads.filter(l=>l.staff===a.id).length-leads.filter(l=>l.staff===b.id).length).map(x=>x.id);let k=0;
+    const pick=[...f.querySelectorAll('[name=to]:checked')].map(x=>x.value);if(!pick.length){toast('Choose at least one staff');return}const to=pick.length===1?pick[0]:'__split',lead=f.lead.value,re=f.re.checked;const byName=new Map(cfg.staff.map(x=>[x.name.toLowerCase(),x.id]));
+    const order=cfg.staff.filter(x=>pick.includes(x.id)).sort((a,b)=>leads.filter(l=>l.staff===a.id).length-leads.filter(l=>l.staff===b.id).length).map(x=>x.id);let k=0;
     const jobs=[];for(const x of u){const id='m'+x.mobile;const old=ex.get(id);if(old&&!re)continue;const sid=(x.staff&&byName.get(x.staff.toLowerCase()))||(to==='__split'?order[k++%order.length]:to);
       jobs.push(old?()=>store.lupd(id,{staff:sid}):()=>store.lset(id,{mobile:x.mobile,first:x.first||'',last:x.last||'',lead:x.lead||lead||'',staff:sid,status:'',calls:0,lastCall:0,notes:'',ts:Date.now()}))}
     if(!jobs.length){toast('All of these numbers are already allotted');return}
@@ -838,7 +840,7 @@ $('#theme').onclick=e=>{const b=e.target.closest('[data-th]');if(b)setTheme(b.da
 let th0='dark';try{th0=localStorage.getItem('buenas-theme')||'dark'}catch(e){}setTheme(th0);
 
 /* ---------- boot ---------- */
-function loadLocal(){try{if(localStorage.getItem('buenas-clean')!=='1'){localStorage.removeItem(LKEY);localStorage.removeItem('buenas-me');localStorage.setItem('buenas-clean','1')}}catch(e){}try{const d=JSON.parse(localStorage.getItem(LKEY)||'null');if(d){subs=d.subs||[];leads=d.leads||[];cfg={...DEF,...(d.cfg||{})};acts=d.acts||[];return}}catch(e){}
+function loadLocal(){try{if(localStorage.getItem('buenas-clean')!=='1'){localStorage.removeItem(LKEY);localStorage.removeItem('buenas-me');localStorage.setItem('buenas-clean','1')}}catch(e){}try{const d=JSON.parse(localStorage.getItem(LKEY)||'null');if(d){subs=d.subs||[];leads=d.leads||[];cfg={...DEF,...(d.cfg||{})};cfg.staff=(cfg.staff||[]).map(x=>{const dn=DEF.staff.find(y=>y.id===x.id);return (/^Staff \d+$/.test(x.name)||(x.id==='st1'&&x.name==='Mar Ele Rollo')||(x.id==='st2'&&x.name==='Herwin Bacordo'))&&dn?{...x,name:dn.name}:x});acts=d.acts||[];return}}catch(e){}
 }
 function start(){
   render();
