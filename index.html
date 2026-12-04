@@ -227,6 +227,7 @@ td.num{font-variant-numeric:tabular-nums;color:var(--mut)}
 .dstat .row{display:flex;align-items:center;gap:12px}
 .dstat h2{margin:0;font-size:20px;letter-spacing:-.02em;flex:1}
 .dstat .big{font-size:34px}
+.plbox{margin-top:18px;padding:14px;border:1px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;gap:8px}.plbox.first{margin:6px 0 18px;border:1px solid #ff6a1f}.plbox .hint{margin:0;font-size:13.5px}.plbox textarea{height:80px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);padding:10px;font-size:13px;resize:vertical}
 .stc-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:14px}.stc-h .hint{font-size:13px}.stc{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;max-height:230px;overflow:auto;padding:2px}.stck{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);cursor:pointer;font-weight:500;font-size:14px}.stck input{width:18px;height:18px;accent-color:#ff6a1f;flex:none}.stck:has(input:checked){border-color:#ff6a1f}.stck .av{width:26px;height:26px;font-size:11px}
 .dfil{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .dfil .seg{flex:1 1 auto}.dfil .dlt{flex:1 1 100%}.dfil .dlt select,#ltSel{width:100%;flex:1;min-width:0;max-width:none;background:transparent;border:0;color:inherit;font:inherit;font-weight:600;padding:0;outline:0}#ltSel option{background:var(--card,#1a1a1d);color:var(--ink,#fff)}.dfil .seg button{flex:1;padding:9px 8px}
@@ -648,6 +649,7 @@ document.addEventListener('click',e=>{
   else if(act==='peek'){V.peek=t.closest('tr').dataset.sid;V.tab='nums';V.npage=1;render()}
   else if(act==='addnums')addNums();
   else if(act==='orphans')moveNums(leads.filter(l=>!staffName(l.staff)&&!(l.calls>0)),'');
+  else if(act==='pastelink'){const v=($('#plTxt').value||'').replace(/\s+/g,'');const m=v.match(/#dialer\/([A-Za-z0-9_~.%-]+)/);if(!m){toast('That is not a dialer link. Copy the whole link and try again.');return}history.replaceState(null,'',location.pathname+location.search+'#dialer/'+m[1]);importLink().then(()=>render())}
   else if(act==='sendlink'){sendLink(t.closest('tr').dataset.sid)}
   else if(act==='smenu'){const sid=t.closest('tr').dataset.sid;const un=leads.filter(l=>l.staff===sid&&!(l.calls>0));const st=cfg.staff.find(x=>x.id===sid);const u=claimer(sid);pop(a,`<button class="mi" data-m="link">${ico('users')} ${u?'Change linked account…':'Link account…'}</button>${u?`<button class="mi" data-m="unlink">${ico('x')} Unlink account</button>`:''}<button class="mi" data-m="mgr">${ico('gear')} ${st&&st.mgr?'Remove manager access':'Make manager (sees all lists)'}</button><button class="mi" data-m="mv">Move ${un.length} uncalled numbers to…</button><button class="mi" data-m="rm" style="color:#ff6b5a">${ico('trash')} Remove ${un.length} uncalled numbers</button>`,m=>{if(m==='link')linkAcct(sid);else if(m==='unlink')unlink(sid);else if(m==='mgr')setStaff(sid,{mgr:!(st&&st.mgr)},st&&st.mgr?'removed manager access from '+st.name:'made '+(st&&st.name)+' a manager');else if(m==='mv')moveNums(un,sid);else confirmBox('Remove '+un.length+' uncalled numbers from '+staffName(sid)+'?','Remove',()=>pool(un,l=>store.ldel(l.id)).then(()=>{store.log('removed '+un.length+' uncalled numbers from '+staffName(sid));toast('Removed '+un.length+' numbers')},fail))})}
   else if(act==='bulkClear'){V.sel.clear();render()}
@@ -814,7 +816,7 @@ function renderDial(){
   const top=`<div class="dtop"><svg style="width:40px;height:27px;flex:none" aria-hidden="true"><use href="#logo"/></svg><div class="wm" style="flex:1"><b>BUENAS</b><small>DIALER</small></div><button class="dbtn" data-a="thm" aria-label="Switch dark or light">${ico(document.documentElement.classList.contains('light')?'moon':'sun')}</button>${adm?'<a class="dbtn" href="#" data-a="toportal">Portal</a>':''}</div>`;
   if(!sid){let body;
     if(adm&&!local)body=`<h2 style="margin:6px 0 4px">Whose list?</h2><p class="hint" style="font-size:14px;margin:0 0 14px">You are an admin, so you can open any staff's list.</p><div class="pick-staff">${cfg.staff.map(x=>`<button class="btn" data-a="peekpick" data-id="${esc(x.id)}">${av(x.name)} ${esc(x.name)}</button>`).join('')}</div>`;
-    else{const free=WEB?[]:local?cfg.staff:cfg.staff.filter(x=>!claimer(x.id));body=`<h2 style="margin:6px 0 4px">Who are you?</h2><p class="hint" style="font-size:14px;margin:0 0 14px">Choose your name to see the numbers allotted to you.</p>${free.length?`<div class="pick-staff">${free.map(x=>`<button class="btn" data-a="iam" data-id="${esc(x.id)}">${av(x.name)} ${esc(x.name)}</button>`).join('')}</div>`:(WEB?'<p class="warn">Your account is not linked to a staff name yet. Ask your admin to assign it.</p>':'<p class="warn">All names are already linked. Ask your admin to link your account.</p>')}`}
+    else{const free=WEB?[]:local?cfg.staff:cfg.staff.filter(x=>!claimer(x.id));body=`${local&&!leads.length?pasteBox().replace('plbox','plbox first'):''}<h2 style="margin:6px 0 4px">Who are you?</h2><p class="hint" style="font-size:14px;margin:0 0 14px">Choose your name to see the numbers allotted to you.</p>${free.length?`<div class="pick-staff">${free.map(x=>`<button class="btn" data-a="iam" data-id="${esc(x.id)}">${av(x.name)} ${esc(x.name)}</button>`).join('')}</div>`:(WEB?'<p class="warn">Your account is not linked to a staff name yet. Ask your admin to assign it.</p>':'<p class="warn">All names are already linked. Ask your admin to link your account.</p>')}${local&&leads.length?pasteBox():''}`}
     d.innerHTML=`<div class="dwrap">${top}${body}</div>`;return}
   const all=leads.filter(l=>l.staff===sid);const called=all.filter(l=>l.calls>0).length;const pct=all.length?Math.round(called/all.length*100):0;
   const tc=all.filter(l=>l.lastCall&&dayKey(l.lastCall)===today()).length;const q=V.dq.toLowerCase().trim();
@@ -826,7 +828,7 @@ function renderDial(){
 ${V.peek?`<div class="banner" style="margin:0 0 12px">Viewing ${esc(staffName(sid))}'s list.</div>`:''}
 <div class="dstat"><div class="row">${av(staffName(sid))}<h2>${esc(staffName(sid))}</h2><strong class="big">${called}/${all.length}</strong></div><div class="prog"><i style="width:${pct}%"></i></div><span class="hint" style="font-size:13.5px">${all.length-called} to call · ${tc} called today</span></div>
 <div class="dfil"><div class="seg">${[['todo','To call',all.length-called],['done','Called',called],['all','All',all.length]].map(([k,l,c])=>`<button data-df="${k}" class="${V.df===k?'on':''}">${l} ${c}</button>`).join('')}</div>${ltSel(all,"dlt")}<label class="fld" style="flex:1 1 100%"><svg class="i"><use href="#i-search"/></svg><input id="dq" value="${esc(V.dq)}" placeholder="Search number or name" aria-label="Search" style="width:100%"></label></div>
-${!all.length?'<div class="empty">No numbers allotted to you yet.</div>':!L.length?`<div class="empty">${V.df==='todo'&&!q?'All numbers called. Nice work!':'Nothing matches.'}</div>`:shown.map((l,i)=>{const nm=((l.first||'')+' '+(l.last||'')).trim();return `<div class="dc ${i===0&&V.df==='todo'&&!q?'next':''}" data-lid="${esc(l.id)}">${i===0&&V.df==='todo'&&!q?'<span class="tag">NEXT UP</span>':''}<a class="dnum" href="${esc(telOf(l.mobile))}" data-a="dial">${esc(fmtM(l.mobile))}</a><a class="callbtn" href="${esc(telOf(l.mobile))}" data-a="dial" aria-label="Call ${esc(fmtM(l.mobile))}">${ico('phone')}</a><span class="dmeta">${esc(nm||'No name')}${l.lead?' · '+esc(l.lead):''}${l.status?` · <span class="chip" style="background:${stc(l.status)}">${esc(l.status)}</span> ${esc(ago(l.lastCall))}${l.calls>1?' · '+l.calls+' calls':''}`:''}</span><div class="dacts"><button data-a="copy">${ico('copy')} Copy</button><button data-a="result">${ico('pen')} Log result</button></div></div>`}).join('')}
+${!all.length?'<div class="empty">No numbers allotted to you yet.</div>'+(local?pasteBox():''):!L.length?`<div class="empty">${V.df==='todo'&&!q?'All numbers called. Nice work!':'Nothing matches.'}</div>`:shown.map((l,i)=>{const nm=((l.first||'')+' '+(l.last||'')).trim();return `<div class="dc ${i===0&&V.df==='todo'&&!q?'next':''}" data-lid="${esc(l.id)}">${i===0&&V.df==='todo'&&!q?'<span class="tag">NEXT UP</span>':''}<a class="dnum" href="${esc(telOf(l.mobile))}" data-a="dial">${esc(fmtM(l.mobile))}</a><a class="callbtn" href="${esc(telOf(l.mobile))}" data-a="dial" aria-label="Call ${esc(fmtM(l.mobile))}">${ico('phone')}</a><span class="dmeta">${esc(nm||'No name')}${l.lead?' · '+esc(l.lead):''}${l.status?` · <span class="chip" style="background:${stc(l.status)}">${esc(l.status)}</span> ${esc(ago(l.lastCall))}${l.calls>1?' · '+l.calls+' calls':''}`:''}</span><div class="dacts"><button data-a="copy">${ico('copy')} Copy</button><button data-a="result">${ico('pen')} Log result</button></div></div>`}).join('')}
 ${L.length>V.dn?`<button class="btn" style="width:100%;justify-content:center" data-a="more">Show more (${L.length-V.dn} left)</button>`:''}
 <p class="hint" style="text-align:center;font-size:12.5px;margin-top:18px">Tap a number to call it with your phone. If your phone does not open the dialer, tap Copy and paste it into your Phone app.</p></div>`;
 }
@@ -849,9 +851,9 @@ function loadLocal(){try{if(localStorage.getItem('buenas-clean')!=='1'){localSto
 const b64u={enc:u=>{let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},dec:t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))};
 async function packLeads(sid){const L=leads.filter(l=>l.staff===sid);const ty=[...new Set(L.map(l=>l.lead||''))];
   const json=JSON.stringify({v:1,s:sid,n:staffName(sid),t:ty,r:L.map(l=>[l.mobile,l.first||'',l.last||'',ty.indexOf(l.lead||'')])});
-  const buf=new Uint8Array(await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return b64u.enc(buf)}
+  let t;if(window.CompressionStream){t=b64u.enc(new Uint8Array(await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()))}else{t='~'+b64u.enc(new TextEncoder().encode(json))}return t+'.'+t.length.toString(36)}
 async function sendLink(sid){const n=leads.filter(l=>l.staff===sid).length;let url;
-  try{url=location.href.split('#')[0]+'#dialer/'+await packLeads(sid)}catch(e){toast('This browser cannot make links. Use Chrome or Edge.');return}
+  url=location.href.split('#')[0]+'#dialer/'+await packLeads(sid)
   const nm=staffName(sid);
   modal(`<div class="mh"><h2>Send to ${esc(nm)}'s phone</h2><button class="x" data-a="close" aria-label="Close">${ico('x')}</button></div><div class="form">
 <p class="full hint" style="font-size:14px;margin:0">This link carries ${n} numbers for ${esc(nm)}. Send it by Viber, Messenger or SMS. When ${esc(nm)} opens it on their phone, the numbers load into the Dialer.</p>
@@ -861,15 +863,38 @@ async function sendLink(sid){const n=leads.filter(l=>l.staff===sid).length;let u
   const ta=$('#slTxt');$('#slCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url)}catch(e){ta.focus();ta.select();try{document.execCommand('copy')}catch(x){}}$('#slCopy').textContent='Copied';toast('Link copied. Paste it in Viber or Messenger.')};
   if($('#slShare'))$('#slShare').onclick=()=>navigator.share({title:'BUENAS Dialer – '+nm,url}).catch(()=>{});
   store.log('made a phone link for '+nm+' ('+n+' numbers)')}
+function pasteBox(){return `<div class="plbox"><b>Got a link from your admin?</b><p class="hint">If your numbers did not load, copy the whole link from Viber or Messenger and paste it here.</p><textarea id="plTxt" placeholder="Paste the link here"></textarea><button class="btn pri" data-a="pastelink">Load my numbers</button></div>`}
+function inflateRaw(src){
+  let pos=0,bit=0,cnt=0;const out=[];
+  const getbit=()=>{if(!cnt--){bit=src[pos++];cnt=7}const b=bit&1;bit>>>=1;return b};
+  const bits=(n,base)=>{let v=0;for(let i=0;i<n;i++)v|=getbit()<<i;return v+(base||0)};
+  const mkTree=()=>({t:new Uint16Array(16),s:new Uint16Array(288)});
+  const build=(tr,lens,off,num)=>{tr.t.fill(0);for(let i=0;i<num;i++)tr.t[lens[off+i]]++;tr.t[0]=0;const offs=new Uint16Array(16);let sum=0;for(let i=0;i<16;i++){offs[i]=sum;sum+=tr.t[i]}for(let i=0;i<num;i++)if(lens[off+i])tr.s[offs[lens[off+i]]++]=i};
+  const sym=tr=>{let sum=0,cur=0,len=0;do{cur=2*cur+getbit();++len;sum+=tr.t[len];cur-=tr.t[len]}while(cur>=0);return tr.s[sum+cur]};
+  const lb=new Uint8Array(30),lbase=new Uint16Array(30),db=new Uint8Array(30),dbase=new Uint16Array(30);
+  const tbl=(b,base,delta,first)=>{for(let i=0;i<delta;i++)b[i]=0;for(let i=0;i<30-delta;i++)b[i+delta]=i/delta|0;for(let sum=first,i=0;i<30;i++){base[i]=sum;sum+=1<<b[i]}};
+  tbl(lb,lbase,4,3);tbl(db,dbase,2,1);lb[28]=0;lbase[28]=258;
+  const sl=mkTree(),sd=mkTree();{const l=new Uint8Array(288);l.fill(8,0,144);l.fill(9,144,256);l.fill(7,256,280);l.fill(8,280,288);build(sl,l,0,288);const d=new Uint8Array(30).fill(5);build(sd,d,0,30)}
+  const clidx=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  const block=(lt,dt)=>{for(;;){let s=sym(lt);if(s===256)return;if(s<256)out.push(s);else{s-=257;const len=bits(lb[s],lbase[s]);const ds=sym(dt);const d=bits(db[ds],dbase[ds]);if(d>out.length)throw Error('bad distance');for(let i=0;i<len;i++)out.push(out[out.length-d])}}};
+  let fin;do{fin=getbit();const type=bits(2);
+    if(type===0){cnt=0;if(pos+4>src.length)throw Error('truncated');const len=src[pos]|src[pos+1]<<8;pos+=4;for(let i=0;i<len;i++)out.push(src[pos++])}
+    else if(type===1)block(sl,sd);
+    else if(type===2){const hl=bits(5,257),hd=bits(5,1),hc=bits(4,4);const lens=new Uint8Array(320);for(let i=0;i<hc;i++)lens[clidx[i]]=bits(3);const ct=mkTree();build(ct,lens,0,19);const L=new Uint8Array(320);for(let n=0;n<hl+hd;){const s=sym(ct);if(s<16)L[n++]=s;else{let rep,v=0;if(s===16){v=L[n-1];rep=bits(2,3)}else if(s===17)rep=bits(3,3);else rep=bits(7,11);while(rep--)L[n++]=v}}const lt=mkTree(),dt=mkTree();build(lt,L,0,hl);build(dt,L,hl,hd);block(lt,dt)}
+    else throw Error('bad block');
+    if(pos>src.length+1)throw Error('truncated')}while(!fin);
+  return new Uint8Array(out)}
+function unpackLink(raw){let t=decodeURIComponent(raw).replace(/[^A-Za-z0-9_~.-]/g,'');const dot=t.lastIndexOf('.');if(dot>0){const n=parseInt(t.slice(dot+1),36);t=t.slice(0,dot);if(n!==t.length)throw Error('CUT')}
+  const raw2=t[0]==='~';const bytes=b64u.dec(raw2?t.slice(1):t);return JSON.parse(new TextDecoder().decode(raw2?bytes:inflateRaw(bytes)))}
 async function importLink(){const h=location.hash;if(!h.startsWith('#dialer/'))return false;
-  try{const d=JSON.parse(await new Response(new Blob([b64u.dec(h.slice(8))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+  try{const d=unpackLink(h.slice(8));
     const sid=d.s;const keep=new Set();if(!cfg.staff.some(x=>x.id===sid))cfg={...cfg,staff:[...cfg.staff,{id:sid,name:d.n||sid}]};else if(d.n)cfg={...cfg,staff:cfg.staff.map(x=>x.id===sid?{...x,name:d.n}:x)};
     const by=new Map(leads.map(l=>[l.id,l]));let add=0;
     for(const [m,f,la,ti] of d.r){const id='m'+m;keep.add(id);const o=by.get(id);if(o){o.staff=sid;if(!o.lead)o.lead=d.t[ti]||''}else{leads.push({id,mobile:m,first:f,last:la,lead:d.t[ti]||'',staff:sid,status:'',calls:0,lastCall:0,notes:'',ts:Date.now()});add++}}
     leads=leads.filter(l=>l.staff!==sid||keep.has(l.id)||l.calls>0);
     V.me=sid;V.peek=null;try{localStorage.setItem('buenas-me',sid)}catch(e){}saveLocal();
     history.replaceState(null,'',location.pathname+location.search+'#dialer');setTimeout(()=>toast(d.r.length+' numbers loaded for '+(d.n||'you')),300);return true}
-  catch(e){history.replaceState(null,'',location.pathname+location.search+'#dialer');setTimeout(()=>toast('This link is broken or incomplete. Ask your admin for a new one.'),300);return false}}
+  catch(e){history.replaceState(null,'',location.pathname+location.search+'#dialer');setTimeout(()=>toast('The link did not load fully. Copy the WHOLE link and paste it in the box below.'),300);return false}}
 function start(){
   render();
   (async()=>{
