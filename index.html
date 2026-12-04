@@ -259,6 +259,9 @@ td.num{font-variant-numeric:tabular-nums;color:var(--mut)}
 .rail.adm .rmore{display:flex!important}.rail.adm [data-tab=users],.rail.adm [data-tab=sum],.rail.adm [data-tab=act]{display:none}
 .iam .lbl{display:none}.brand .wm{display:none}.app{grid-template-columns:minmax(0,1fr)}.rail{order:2;flex-direction:row}.logo{display:none}.inbox{grid-template-columns:minmax(0,1fr)}.ilist{max-height:300px;border-right:0;border-bottom:1px solid var(--line)}.perm{display:none}.fh .btn span{display:none}.srch{display:none}.fh .btn{width:42px;padding:0;justify-content:center}.fh .btn.pri span{display:inline}.fh .btn.pri{width:auto;padding:0 14px}}
 @media(max-width:520px){.nh{padding:14px}.nh>.av{display:none}.nh h2{font-size:20px}.nh .big{font-size:30px}.iam .lbl{display:none}.mode span{display:none}.wm small{display:none}.wm b{font-size:19px}.form{grid-template-columns:minmax(0,1fr)}.me span{display:none}.fld.q{flex:1 1 100%}.top .srch{flex:1}}
+@media(min-width:761px){.app{grid-template-columns:200px minmax(0,1fr)}.rail{align-items:stretch;padding:12px 10px}.logo{margin:0 0 14px 4px}
+.rail button{width:100%;height:44px;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 14px;font-weight:600;font-size:14.5px;text-align:left}
+.rail .rl{display:inline;white-space:nowrap}.rail button svg.i{width:20px;height:20px}.tabs{display:none}}
 @media(prefers-reduced-motion:reduce){.drawer{transition:none}}
 </style>
 </head>
@@ -645,6 +648,7 @@ document.addEventListener('click',e=>{
   else if(act==='peek'){V.peek=t.closest('tr').dataset.sid;V.tab='nums';V.npage=1;render()}
   else if(act==='addnums')addNums();
   else if(act==='orphans')moveNums(leads.filter(l=>!staffName(l.staff)&&!(l.calls>0)),'');
+  else if(act==='sendlink'){sendLink(t.closest('tr').dataset.sid)}
   else if(act==='smenu'){const sid=t.closest('tr').dataset.sid;const un=leads.filter(l=>l.staff===sid&&!(l.calls>0));const st=cfg.staff.find(x=>x.id===sid);const u=claimer(sid);pop(a,`<button class="mi" data-m="link">${ico('users')} ${u?'Change linked account…':'Link account…'}</button>${u?`<button class="mi" data-m="unlink">${ico('x')} Unlink account</button>`:''}<button class="mi" data-m="mgr">${ico('gear')} ${st&&st.mgr?'Remove manager access':'Make manager (sees all lists)'}</button><button class="mi" data-m="mv">Move ${un.length} uncalled numbers to…</button><button class="mi" data-m="rm" style="color:#ff6b5a">${ico('trash')} Remove ${un.length} uncalled numbers</button>`,m=>{if(m==='link')linkAcct(sid);else if(m==='unlink')unlink(sid);else if(m==='mgr')setStaff(sid,{mgr:!(st&&st.mgr)},st&&st.mgr?'removed manager access from '+st.name:'made '+(st&&st.name)+' a manager');else if(m==='mv')moveNums(un,sid);else confirmBox('Remove '+un.length+' uncalled numbers from '+staffName(sid)+'?','Remove',()=>pool(un,l=>store.ldel(l.id)).then(()=>{store.log('removed '+un.length+' uncalled numbers from '+staffName(sid));toast('Removed '+un.length+' numbers')},fail))})}
   else if(act==='bulkClear'){V.sel.clear();render()}
   else if(act==='bulkDel'){const ids=[...V.sel];confirmBox('Delete '+ids.length+' submissions?','Delete',()=>{const saved=ids.map(i=>subs.find(s=>s.id===i)).filter(Boolean).map(s=>({...s}));Promise.all(ids.map(i=>store.del(i))).then(()=>{store.log('deleted '+ids.length+' submissions');V.sel.clear();render();toast(ids.length+' deleted','Undo',()=>saved.forEach(s=>store.set(s.id,clean(s))))},fail)})}
@@ -736,7 +740,7 @@ function renderAlloc(){
   $('#vOther').innerHTML=`<div class="pane"><div class="tb" style="padding:0 0 14px"><div><h2 style="margin:0;font-size:24px">Number allotment</h2><span class="hint" style="font-size:13.5px">${tot.toLocaleString()} numbers across ${cfg.staff.length} staff · ${totc.toLocaleString()} called (${tot?Math.round(totc/tot*100):0}%)</span></div><div class="sp"></div>${isAdmin()?`<button class="btn pri" data-a="addnums">${ico('plus')} Add numbers</button>`:''}</div>
 ${WEB&&isAdmin()&&pend.length?`<div class="box" style="margin-bottom:14px"><h3>Account requests (${pend.length})</h3>${pend.map(u=>{const want=(u.requested||'').toLowerCase();return `<div class="preq" data-uid="${esc(u.id)}">${av(u.name||'?')}<div class="pqn"><b>${esc(u.name||'No name')}</b><br><span class="hint">${esc(u.email||'')}${u.requested?' · says they are "'+esc(u.requested)+'"':''}</span></div><select class="st pst" aria-label="Staff name" style="width:180px;font-weight:500"><option value="">No staff name</option>${cfg.staff.map(x=>`<option value="${esc(x.id)}" ${want&&x.name.toLowerCase()===want?'selected':''}>${esc(x.name)}${claimer(x.id)?' (linked)':''}</option>`).join('')}</select><label class="padm"><input type="checkbox" class="pad"> Admin</label><button class="btn sm pri" data-a="approve">Approve</button><button class="btn sm" data-a="reject">Reject</button></div>`}).join('')}</div>`:''}
 ${orph?`<div class="banner" style="margin:0 0 12px">${orph} numbers belong to staff no longer on the list. ${isAdmin()?'<button data-a="orphans">Reassign the uncalled ones</button>':''}</div>`:''}
-<div class="scroll narrow"><table><thead><tr><th>Staff</th><th style="text-align:right">Allotted</th><th style="text-align:right">Called</th><th style="text-align:right">To call</th><th style="width:20%">Progress</th><th style="text-align:right">Today</th><th>Last call</th><th></th></tr></thead><tbody>${rows.map(r=>{const u=claimer(r.x.id);return `<tr data-sid="${esc(r.x.id)}"><td><span class="who">${av(r.x.name)}<span>${esc(r.x.name)}${r.x.mgr?'<span class="mgr">Manager</span>':''}<br><span class="lk ${u?'':'no'}">${u?'Account: '+esc(names[u]||'linked')+(r.x.uid?'':' (self-linked)'):'No account linked'}</span></span></span></td><td class="num" style="text-align:right">${r.n}</td><td class="num" style="text-align:right">${r.c}</td><td class="num" style="text-align:right;color:var(--ink);font-weight:700">${r.n-r.c}</td><td><div class="prog" style="margin:0"><i style="width:${r.n?r.c/r.n*100:0}%"></i></div></td><td class="num" style="text-align:right">${r.tc}</td><td>${r.last?esc(ago(r.last)):'<span class="hint">—</span>'}</td><td><div class="acts"><button class="btn sm" data-a="peek">View list</button>${isAdmin()?`<button data-a="smenu" aria-label="More for ${esc(r.x.name)}">${ico('dots')}</button>`:''}</div></td></tr>`}).join('')}</tbody></table></div>
+<div class="scroll narrow"><table><thead><tr><th>Staff</th><th style="text-align:right">Allotted</th><th style="text-align:right">Called</th><th style="text-align:right">To call</th><th style="width:20%">Progress</th><th style="text-align:right">Today</th><th>Last call</th><th></th></tr></thead><tbody>${rows.map(r=>{const u=claimer(r.x.id);return `<tr data-sid="${esc(r.x.id)}"><td><span class="who">${av(r.x.name)}<span>${esc(r.x.name)}${r.x.mgr?'<span class="mgr">Manager</span>':''}<br><span class="lk ${u?'':'no'}">${u?'Account: '+esc(names[u]||'linked')+(r.x.uid?'':' (self-linked)'):'No account linked'}</span></span></span></td><td class="num" style="text-align:right">${r.n}</td><td class="num" style="text-align:right">${r.c}</td><td class="num" style="text-align:right;color:var(--ink);font-weight:700">${r.n-r.c}</td><td><div class="prog" style="margin:0"><i style="width:${r.n?r.c/r.n*100:0}%"></i></div></td><td class="num" style="text-align:right">${r.tc}</td><td>${r.last?esc(ago(r.last)):'<span class="hint">—</span>'}</td><td><div class="acts">${local&&r.n?`<button class="btn sm" data-a="sendlink" style="white-space:nowrap">Send to phone</button>`:''}<button class="btn sm" data-a="peek">View list</button>${isAdmin()?`<button data-a="smenu" aria-label="More for ${esc(r.x.name)}">${ico('dots')}</button>`:''}</div></td></tr>`}).join('')}</tbody></table></div>
 <p class="hint" style="font-size:13px">Each staff sees only the numbers allotted to them when they log in with their account. Link an account from the … menu, or let the staff pick their own name the first time they open the app. Staff names are edited in Edit form.</p></div>`;
 }
 async function pool(items,fn,n=4,onp){let i=0,done=0;const work=async()=>{while(i<items.length){const it=items[i++];for(let k=0;;k++){try{await fn(it);break}catch(e){if(k<4&&e&&(e.code==='resource_exhausted'||e.code==='resource-exhausted'||e.code==='unavailable'))await new Promise(r=>setTimeout(r,1200*(k+1)));else throw e}}done++;onp&&onp(done)}};await Promise.all([...Array(Math.min(n,items.length||1))].map(work))}
@@ -832,7 +836,7 @@ function sheet(id){const l=leads.find(x=>x.id===id);if(!l)return;if($('#modal').
 <div class="form" style="grid-template-columns:minmax(0,1fr)"><label>Additional info<textarea id="snotes" placeholder="${esc(l.notes||'Notes (optional)')}"></textarea></label></div>
 <div class="foot"><a class="btn" href="${esc(telOf(l.mobile))}" style="text-decoration:none">${ico('phone')} Call again</a><button class="btn pri" data-a="savecall" data-id="${esc(l.id)}">Save result</button></div>`);
   $('#modal').classList.add('sheet');$('#modal').dataset.lid=id;$('#modal').dataset.st='';document.activeElement&&document.activeElement.blur()}
-window.addEventListener('hashchange',()=>{V.peek=V.peek;render()});
+window.addEventListener('hashchange',async()=>{if(local&&location.hash.startsWith('#dialer/'))await importLink();render()});
 
 /* ---------- theme ---------- */
 function setTheme(t){document.documentElement.classList.toggle('light',t==='light');document.querySelectorAll('[data-th]').forEach(b=>b.classList.toggle('on',b.dataset.th===t));try{localStorage.setItem('buenas-theme',t)}catch(e){}if(location.hash==='#dialer'&&typeof renderDial==='function'&&loaded)render()}
@@ -842,6 +846,30 @@ let th0='dark';try{th0=localStorage.getItem('buenas-theme')||'dark'}catch(e){}se
 /* ---------- boot ---------- */
 function loadLocal(){try{if(localStorage.getItem('buenas-clean')!=='1'){localStorage.removeItem(LKEY);localStorage.removeItem('buenas-me');localStorage.setItem('buenas-clean','1')}}catch(e){}try{const d=JSON.parse(localStorage.getItem(LKEY)||'null');if(d){subs=d.subs||[];leads=d.leads||[];cfg={...DEF,...(d.cfg||{})};cfg.staff=(cfg.staff||[]).map(x=>{const dn=DEF.staff.find(y=>y.id===x.id);return (/^Staff \d+$/.test(x.name)||(x.id==='st1'&&x.name==='Mar Ele Rollo')||(x.id==='st2'&&x.name==='Herwin Bacordo'))&&dn?{...x,name:dn.name}:x});acts=d.acts||[];return}}catch(e){}
 }
+const b64u={enc:u=>{let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},dec:t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))};
+async function packLeads(sid){const L=leads.filter(l=>l.staff===sid);const ty=[...new Set(L.map(l=>l.lead||''))];
+  const json=JSON.stringify({v:1,s:sid,n:staffName(sid),t:ty,r:L.map(l=>[l.mobile,l.first||'',l.last||'',ty.indexOf(l.lead||'')])});
+  const buf=new Uint8Array(await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return b64u.enc(buf)}
+async function sendLink(sid){const n=leads.filter(l=>l.staff===sid).length;let url;
+  try{url=location.href.split('#')[0]+'#dialer/'+await packLeads(sid)}catch(e){toast('This browser cannot make links. Use Chrome or Edge.');return}
+  const nm=staffName(sid);
+  modal(`<div class="mh"><h2>Send to ${esc(nm)}'s phone</h2><button class="x" data-a="close" aria-label="Close">${ico('x')}</button></div><div class="form">
+<p class="full hint" style="font-size:14px;margin:0">This link carries ${n} numbers for ${esc(nm)}. Send it by Viber, Messenger or SMS. When ${esc(nm)} opens it on their phone, the numbers load into the Dialer.</p>
+<label class="full">Link <textarea id="slTxt" readonly style="height:90px;font-size:12px">${esc(url)}</textarea></label>
+<p class="full warn" style="margin:0">Send it only to ${esc(nm)}. The link contains the customers' numbers. Send a new link after you change ${esc(nm)}'s numbers.</p>
+<div class="foot full"><button type="button" class="btn" data-a="close">Close</button>${navigator.share?'<button type="button" class="btn" id="slShare">Share…</button>':''}<button type="button" class="btn pri" id="slCopy">Copy link</button></div></div>`);
+  const ta=$('#slTxt');$('#slCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url)}catch(e){ta.focus();ta.select();try{document.execCommand('copy')}catch(x){}}$('#slCopy').textContent='Copied';toast('Link copied. Paste it in Viber or Messenger.')};
+  if($('#slShare'))$('#slShare').onclick=()=>navigator.share({title:'BUENAS Dialer – '+nm,url}).catch(()=>{});
+  store.log('made a phone link for '+nm+' ('+n+' numbers)')}
+async function importLink(){const h=location.hash;if(!h.startsWith('#dialer/'))return false;
+  try{const d=JSON.parse(await new Response(new Blob([b64u.dec(h.slice(8))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+    const sid=d.s;const keep=new Set();if(!cfg.staff.some(x=>x.id===sid))cfg={...cfg,staff:[...cfg.staff,{id:sid,name:d.n||sid}]};else if(d.n)cfg={...cfg,staff:cfg.staff.map(x=>x.id===sid?{...x,name:d.n}:x)};
+    const by=new Map(leads.map(l=>[l.id,l]));let add=0;
+    for(const [m,f,la,ti] of d.r){const id='m'+m;keep.add(id);const o=by.get(id);if(o){o.staff=sid;if(!o.lead)o.lead=d.t[ti]||''}else{leads.push({id,mobile:m,first:f,last:la,lead:d.t[ti]||'',staff:sid,status:'',calls:0,lastCall:0,notes:'',ts:Date.now()});add++}}
+    leads=leads.filter(l=>l.staff!==sid||keep.has(l.id)||l.calls>0);
+    V.me=sid;V.peek=null;try{localStorage.setItem('buenas-me',sid)}catch(e){}saveLocal();
+    history.replaceState(null,'',location.pathname+location.search+'#dialer');setTimeout(()=>toast(d.r.length+' numbers loaded for '+(d.n||'you')),300);return true}
+  catch(e){history.replaceState(null,'',location.pathname+location.search+'#dialer');setTimeout(()=>toast('This link is broken or incomplete. Ask your admin for a new one.'),300);return false}}
 function start(){
   render();
   (async()=>{
@@ -852,7 +880,7 @@ function start(){
       if(WEB&&user.webRole){WR=user.webRole();isOwn=!!WR.admin}}
     booted=true;
     $('#me').innerHTML=av(names[me.id]||'Me')+`<span>${esc(names[me.id]||'You')}</span>`;
-    if(!db){local=true;loadLocal();loaded=true;render();return}
+    if(!db){local=true;loadLocal();await importLink();loaded=true;render();return}
     local=false;subs=[];
     const timer=setTimeout(()=>{if(!loaded){loaded=true;render();toast('The team database is slow to answer. Data may be out of date.')}},10000);
     const scoped=c=>WR&&!WR.admin?(WR.staff?db.collection(c).where('staff','==',WR.staff):{onSnapshot:n=>{setTimeout(()=>n({docs:[],metadata:{fromCache:false}}),0);return()=>{}}}):db.collection(c);
