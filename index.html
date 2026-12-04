@@ -480,7 +480,7 @@ function renderSubs(){
   $('#bGsel').firstChild.textContent=V.gsel?V.gsel.size+' selected ':'All selected ';
   $('#bGsel').hidden=V.group==='none';
   const samples=subs.filter(s=>s.sample).length+leads.filter(l=>l.sample).length;
-  $('#banner').innerHTML=(local?`<div class="banner">Offline mode: submissions are saved in this browser only. Open the published link to share with your team.</div>`:'')+(samples?`<div class="banner">Sample data is shown so you can try the app. <button data-a="clearSamples">Remove sample data</button></div>`:'');
+  $('#banner').innerHTML=(local?`<div class="banner">Data is saved in this browser only. Use Export to keep a backup.</div>`:'')+(samples?`<div class="banner">Sample data is shown so you can try the app. <button data-a="clearSamples">Remove sample data</button></div>`:'');
   $('#bulk').innerHTML=V.sel.size?`<div class="bulk">${V.sel.size} selected
 <select id="bSt" aria-label="Set call status"><option value="">Set call status…</option>${cfg.statuses.map(x=>`<option>${esc(x.code)}</option>`).join('')}</select>
 <select id="bLead" aria-label="Set type of leads"><option value="">Set type of leads…</option>${cfg.leads.map(x=>`<option>${esc(x)}</option>`).join('')}</select>
@@ -836,11 +836,7 @@ $('#theme').onclick=e=>{const b=e.target.closest('[data-th]');if(b)setTheme(b.da
 let th0='dark';try{th0=localStorage.getItem('buenas-theme')||'dark'}catch(e){}setTheme(th0);
 
 /* ---------- boot ---------- */
-function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LKEY)||'null');if(d){subs=d.subs||[];leads=d.leads||[];cfg={...DEF,...(d.cfg||{})};acts=d.acts||[];return}}catch(e){}
-  const F=['Mar Ele Rollo','Herwin Bacordo','Joy Santos'];const fn=['Juan','Maria','Paolo','Ana','Mark','Liza','Ramon','Grace','Jomar','Kris','Aileen','Dennis'];const ln=['Dela Cruz','Reyes','Garcia','Mendoza','Torres','Villanueva','Bautista','Aquino','Ramos','Castillo'];
-  let r=7;const rnd=n=>(r=r*16807%2147483647)%n;const now=Date.now();
-  for(let i=0;i<36;i++){const st=cfg.statuses[rnd(cfg.statuses.length)].code;subs.push({id:'demo'+i,num:3005800+i,first:fn[rnd(12)],last:ln[rnd(10)],mobile:'9'+String(100000000+rnd(899999999)),status:st,lead:cfg.leads[rnd(cfg.leads.length)],notes:rnd(4)?'na':'Asked for promo details',ts:now-i*37*60000-rnd(20)*60000,agent:F[rnd(3)],comments:[],sample:true})}
-  for(let i=0;i<30;i++){const c=i%3===0;leads.push({id:'mdemo'+i,mobile:'9'+String(100000000+rnd(899999999)),first:fn[rnd(12)],last:ln[rnd(10)],lead:cfg.leads[rnd(4)],staff:'st'+(1+i%2),status:c?cfg.statuses[rnd(5)].code:'',calls:c?1:0,lastCall:c?now-rnd(300)*60000:0,notes:'',ts:now-i*1000,sample:true})}
+function loadLocal(){try{if(localStorage.getItem('buenas-clean')!=='1'){localStorage.removeItem(LKEY);localStorage.removeItem('buenas-me');localStorage.setItem('buenas-clean','1')}}catch(e){}try{const d=JSON.parse(localStorage.getItem(LKEY)||'null');if(d){subs=d.subs||[];leads=d.leads||[];cfg={...DEF,...(d.cfg||{})};acts=d.acts||[];return}}catch(e){}
 }
 function start(){
   render();
