@@ -227,7 +227,9 @@ td.num{font-variant-numeric:tabular-nums;color:var(--mut)}
 .dstat .row{display:flex;align-items:center;gap:12px}
 .dstat h2{margin:0;font-size:20px;letter-spacing:-.02em;flex:1}
 .dstat .big{font-size:34px}
-.plbox{margin-top:18px;padding:14px;border:1px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;gap:8px}.plbox.first{margin:6px 0 18px;border:1px solid #ff6a1f}.plbox .hint{margin:0;font-size:13.5px}.plbox textarea{height:80px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);padding:10px;font-size:13px;resize:vertical}
+.plbox{margin-top:18px;padding:14px;border:1px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;gap:8px}.plbox.first{margin:6px 0 18px;border:1px solid #ff6a1f}.plbox .plf{cursor:pointer;justify-content:center}.plbox details{margin-top:4px}.plbox details[open]{display:flex;flex-direction:column;gap:8px}.plbox summary{cursor:pointer;font-size:13.5px}.plbox details textarea{width:100%;box-sizing:border-box;margin-top:8px}
+.lkfile{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field)}.lkfile div{display:flex;flex-direction:column;gap:2px}.lkfile .hint{font-size:13px}.lkic{width:40px;height:40px;border-radius:10px;background:var(--grad);color:#1a0d05;display:grid;place-items:center;flex:none}.lksteps{margin:0;padding-left:20px;font-size:14px;line-height:1.6}
+.plbox .hint{margin:0;font-size:13.5px}.plbox textarea{height:80px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);padding:10px;font-size:13px;resize:vertical}
 .stc-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:14px}.stc-h .hint{font-size:13px}.stc{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;max-height:230px;overflow:auto;padding:2px}.stck{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);cursor:pointer;font-weight:500;font-size:14px}.stck input{width:18px;height:18px;accent-color:#ff6a1f;flex:none}.stck:has(input:checked){border-color:#ff6a1f}.stck .av{width:26px;height:26px;font-size:11px}
 .dfil{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .dfil .seg{flex:1 1 auto}.dfil .dlt{flex:1 1 100%}.dfil .dlt select,#ltSel{width:100%;flex:1;min-width:0;max-width:none;background:transparent;border:0;color:inherit;font:inherit;font-weight:600;padding:0;outline:0}#ltSel option{background:var(--card,#1a1a1d);color:var(--ink,#fff)}.dfil .seg button{flex:1;padding:9px 8px}
@@ -660,6 +662,7 @@ $('#pop').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m
 $('#pop').addEventListener('change',e=>{if(popFn)popFn(e.target)});
 function delOne(id){const s=subs.find(x=>x.id===id);if(!s)return;confirmBox('Delete submission #'+s.num+'?','Delete',()=>{const copy={...s};store.del(id).then(()=>{store.log('deleted submission #'+copy.num,copy.num);V.open=null;closeAll();toast('Submission #'+copy.num+' deleted','Undo',()=>store.set(copy.id,clean(copy)))},fail)})}
 document.addEventListener('change',e=>{
+  if(e.target.id==='plFile'){const f=e.target.files[0];if(!f)return;f.text().then(v=>{const m=v.replace(/\s+/g,'').match(/#dialer\/([A-Za-z0-9_~.%-]+)/);if(!m){toast('This is not a BUENAS numbers file.');return}history.replaceState(null,'',location.pathname+location.search+'#dialer/'+m[1]);importLink().then(()=>render())});return}
   if(e.target.id==='ltSel'){V.lt=e.target.value;V.dn=40;V.npage=1;render();return}
   const t=e.target;const tr=t.closest('tr[data-id]');
   if(t.matches('.pick')){t.checked?V.sel.add(tr.dataset.id):V.sel.delete(tr.dataset.id);render();return}
@@ -852,18 +855,20 @@ const b64u={enc:u=>{let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCo
 async function packLeads(sid){const L=leads.filter(l=>l.staff===sid);const ty=[...new Set(L.map(l=>l.lead||''))];
   const json=JSON.stringify({v:1,s:sid,n:staffName(sid),t:ty,r:L.map(l=>[l.mobile,l.first||'',l.last||'',ty.indexOf(l.lead||'')])});
   let t;if(window.CompressionStream){t=b64u.enc(new Uint8Array(await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()))}else{t='~'+b64u.enc(new TextEncoder().encode(json))}return t+'.'+t.length.toString(36)}
-async function sendLink(sid){const n=leads.filter(l=>l.staff===sid).length;let url;
-  url=location.href.split('#')[0]+'#dialer/'+await packLeads(sid)
-  const nm=staffName(sid);
+async function sendLink(sid){const n=leads.filter(l=>l.staff===sid).length;const nm=staffName(sid);
+  const url=location.href.split('#')[0]+'#dialer/'+await packLeads(sid);
+  const fn=(nm.toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'')||'numbers')+'.link';
   modal(`<div class="mh"><h2>Send to ${esc(nm)}'s phone</h2><button class="x" data-a="close" aria-label="Close">${ico('x')}</button></div><div class="form">
-<p class="full hint" style="font-size:14px;margin:0">This link carries ${n} numbers for ${esc(nm)}. Send it by Viber, Messenger or SMS. When ${esc(nm)} opens it on their phone, the numbers load into the Dialer.</p>
-<label class="full">Link <textarea id="slTxt" readonly style="height:90px;font-size:12px">${esc(url)}</textarea></label>
-<p class="full warn" style="margin:0">Send it only to ${esc(nm)}. The link contains the customers' numbers. Send a new link after you change ${esc(nm)}'s numbers.</p>
-<div class="foot full"><button type="button" class="btn" data-a="close">Close</button>${navigator.share?'<button type="button" class="btn" id="slShare">Share…</button>':''}<button type="button" class="btn pri" id="slCopy">Copy link</button></div></div>`);
-  const ta=$('#slTxt');$('#slCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url)}catch(e){ta.focus();ta.select();try{document.execCommand('copy')}catch(x){}}$('#slCopy').textContent='Copied';toast('Link copied. Paste it in Viber or Messenger.')};
-  if($('#slShare'))$('#slShare').onclick=()=>navigator.share({title:'BUENAS Dialer – '+nm,url}).catch(()=>{});
-  store.log('made a phone link for '+nm+' ('+n+' numbers)')}
-function pasteBox(){return `<div class="plbox"><b>Got a link from your admin?</b><p class="hint">If your numbers did not load, copy the whole link from Viber or Messenger and paste it here.</p><textarea id="plTxt" placeholder="Paste the link here"></textarea><button class="btn pri" data-a="pastelink">Load my numbers</button></div>`}
+<div class="full lkfile"><span class="lkic">${ico('mob')}</span><div><b>${esc(fn)}</b><span class="hint">${n} numbers for ${esc(nm)}</span></div></div>
+<ol class="full lksteps"><li>Click <b>Download file</b>.</li><li>Send the file to ${esc(nm)} in Messenger or Viber (attach it like a photo or document).</li><li>${esc(nm)} saves it, opens the Dialer and taps <b>Load from file</b>.</li></ol>
+<p class="full warn" style="margin:0">Send it only to ${esc(nm)}: it has the customers' numbers. Send a new file after you change ${esc(nm)}'s numbers.</p>
+<div class="foot full"><button type="button" class="btn sm" id="slCopy" style="margin-right:auto">Copy as link instead</button><button type="button" class="btn" data-a="close">Close</button>${navigator.canShare&&navigator.canShare({files:[new File(['x'],'a.txt',{type:'text/plain'})]})?'<button type="button" class="btn" id="slShare">Share…</button>':''}<button type="button" class="btn pri" id="slDl">Download file</button></div></div>`);
+  const file=()=>new File([url+'\n'],fn,{type:'text/plain'});
+  $('#slDl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(file());a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Saved '+fn+'. Send it to '+nm+'.')};
+  if($('#slShare'))$('#slShare').onclick=()=>navigator.share({files:[file()],title:'BUENAS – '+nm}).catch(()=>{});
+  $('#slCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Link copied.')}catch(e){toast('Could not copy. Use Download file.')}};
+  store.log('made a phone file for '+nm+' ('+n+' numbers)')}
+function pasteBox(){return `<div class="plbox"><b>Got a file from your admin?</b><p class="hint">Save the file from Messenger or Viber (for example tele.diane.link), then tap the button and choose it.</p><label class="btn pri plf">Load from file<input type="file" id="plFile" hidden></label><details><summary class="hint">Got a link instead? Paste it here</summary><textarea id="plTxt" placeholder="Paste the link here"></textarea><button class="btn" data-a="pastelink">Load from link</button></details></div>`}
 function inflateRaw(src){
   let pos=0,bit=0,cnt=0;const out=[];
   const getbit=()=>{if(!cnt--){bit=src[pos++];cnt=7}const b=bit&1;bit>>>=1;return b};
