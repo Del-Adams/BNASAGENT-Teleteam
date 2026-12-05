@@ -245,7 +245,7 @@ td.num{font-variant-numeric:tabular-nums;color:var(--mut)}
 .callbtn{width:64px;height:64px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#1a0d05;grid-row:1/5;grid-column:2;box-shadow:0 8px 20px -8px #ff6a1f}
 .callbtn svg{width:28px;height:28px;stroke-width:2.2}
 .callbtn:active{transform:scale(.95)}
-.dmeta{color:var(--mut);font-size:14px}
+.dmeta{color:var(--mut);font-size:14px}body.ro #bNew,body.ro #bEdit,body.ro #bMore{display:none!important}.rov{display:grid;grid-template-columns:max-content 1fr;gap:10px 18px;margin:14px 0}.rov dt{color:var(--mut);font-size:13px}.rov dd{margin:0;font-weight:500}
 .dacts{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}
 .dacts button{flex:1;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:6px 0 14px}
@@ -394,6 +394,7 @@ try{V.me=localStorage.getItem('buenas-me')||''}catch(e){}
 const claimer=sid=>{const st=cfg.staff.find(x=>x.id===sid);if(!st)return '';if(st.uid)return st.uid;let best='',bt=Infinity;for(const [u,l] of Object.entries(links))if(l.staff===sid&&!cfg.staff.some(x=>x.uid===u)&&(l.t||0)<bt){bt=l.t||0;best=u}return best};
 const WEB=!!window.BUENAS_WEB,RAIL=!!window.BUENAS_RAIL;let cfgInit=false;
 const myStaff=()=>{if(local)return V.me;if(WR&&WR.staff&&staffName(WR.staff))return WR.staff;const s=cfg.staff.find(x=>x.uid===me.id);if(s)return s.id;const l=links[me.id];return l&&claimer(l.staff)===me.id?l.staff:''};
+const RO=()=>RAIL&&!isAdmin();
 const isAdmin=()=>local||isOwn||!!(cfg.staff.find(x=>x.id===myStaff())||{}).mgr;
 const saveUI=()=>{try{localStorage.setItem('buenas-ui',JSON.stringify({view:V.view,group:V.group,per:V.per}))}catch(e){}};
 const pad=n=>String(n).padStart(2,'0');
@@ -459,7 +460,7 @@ function render(){
   dirty=false;
   if(!local)V.me=myStaff();const adm=isAdmin();
   document.querySelectorAll('[data-tab=alloc],[data-tab=users],[data-tab=sum]').forEach(b=>b.hidden=!adm);if(RAIL)document.querySelectorAll('[data-tab=users]').forEach(b=>b.hidden=true);if(!adm&&['alloc','users','sum'].includes(V.tab))V.tab='nums';
-  $('#bEdit').hidden=!adm;$('.rail').classList.toggle('adm',adm);$('.rmore').classList.toggle('on',['users','sum','act'].includes(V.tab));
+  $('#bEdit').hidden=!adm;document.body.classList.toggle('ro',RO());$('.rail').classList.toggle('adm',adm);$('.rmore').classList.toggle('on',['users','sum','act'].includes(V.tab));
   const LOGIN=!entered();$('#login').hidden=!LOGIN;if(LOGIN){$('.app').hidden=true;$('#dialer').hidden=true;renderLogin();return}
   const DIAL=location.hash==='#dialer';$('.app').hidden=DIAL;$('#dialer').hidden=!DIAL;if(DIAL){renderDial();return}
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===V.tab));
@@ -476,16 +477,16 @@ function pages(cur,n){if(n<=7)return [...Array(n)].map((_,i)=>i+1);const a=[1];i
 function row(s,dups){
   const d=dups[normMob(s.mobile)];const isDup=d&&d.length>1;const c=(s.comments||[]).length;
   return `<tr data-id="${esc(s.id)}" class="${V.sel.has(s.id)?'sel':''}">
-<td><input type="checkbox" class="pick" ${V.sel.has(s.id)?'checked':''} aria-label="Select #${esc(s.num)}" style="width:18px;height:18px;accent-color:#ff6a1f"></td>
+<td>${RO()?'':`<input type="checkbox" class="pick" ${V.sel.has(s.id)?'checked':''} aria-label="Select #${esc(s.num)}" style="width:18px;height:18px;accent-color:#ff6a1f">`}</td>
 <td class="num">${esc(s.num)}</td>
 <td><button class="who" data-a="open">${av(agent(s))}<span>${esc(agent(s))}</span></button></td>
-<td><div class="acts"><button data-a="menu" aria-label="More">${ico('dots')}</button><button data-a="open" aria-label="View submission">${ico('doc')}</button><button data-a="cmt" aria-label="Comments">${ico('cmt')}${c?`<b>${c}</b>`:''}</button></div></td>
+<td><div class="acts">${RO()?`<button data-a="open" aria-label="View submission">${ico('doc')}</button>`:`<button data-a="menu" aria-label="More">${ico('dots')}</button><button data-a="open" aria-label="View submission">${ico('doc')}</button><button data-a="cmt" aria-label="Comments">${ico('cmt')}${c?`<b>${c}</b>`:''}</button>`}</div></td>
 <td>${esc(uname(s))}</td><td>${esc(fdt(s.ts))}</td>
-<td><select class="st" data-f="status" style="color:${stc(s.status)}" aria-label="Call status">${stOpts(s.status)}</select></td>
+<td>${RO()?(s.status?`<span class="chip" style="background:${stc(s.status)}">${esc(s.status)}</span>`:'<span class="hint">—</span>'):`<select class="st" data-f="status" style="color:${stc(s.status)}" aria-label="Call status">${stOpts(s.status)}</select>`}</td>
 <td style="white-space:nowrap">${s.callStart?esc(ftime(s.callStart))+' – '+esc(ftime(s.callEnd)):'<span class="hint">—</span>'}</td><td style="white-space:nowrap">${s.dur?'<b>⏱ '+esc(fdur(s.dur))+'</b>':'<span class="hint">no timer</span>'}</td>
-<td><input class="cell" data-f="mobile" value="${esc(s.mobile)}" inputmode="tel" aria-label="Mobile number">${isDup?`<span class="dup" title="This number appears ${d.length} times">DUP ×${d.length}</span>`:''}</td>
-<td><select class="st" data-f="lead" style="width:170px;font-weight:500" aria-label="Type of leads">${leadOpts(s.lead)}</select></td>
-<td><input class="cell w" data-f="notes" value="${esc(s.notes)}" aria-label="Additional info"></td></tr>`;
+<td>${RO()?esc(s.mobile):`<input class="cell" data-f="mobile" value="${esc(s.mobile)}" inputmode="tel" aria-label="Mobile number">`}${isDup?`<span class="dup" title="This number appears ${d.length} times">DUP ×${d.length}</span>`:''}</td>
+<td>${RO()?esc(s.lead||'—'):`<select class="st" data-f="lead" style="width:170px;font-weight:500" aria-label="Type of leads">${leadOpts(s.lead)}</select>`}</td>
+<td>${RO()?esc(s.notes||''):`<input class="cell w" data-f="notes" value="${esc(s.notes)}" aria-label="Additional info">`}</td></tr>`;
 }
 function renderSubs(){
   $('#mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===V.view));
@@ -497,12 +498,12 @@ function renderSubs(){
   $('#bGsel').hidden=V.group==='none';
   const samples=subs.filter(s=>s.sample).length+leads.filter(l=>l.sample).length;
   $('#banner').innerHTML=(local?`<div class="banner">Offline mode: submissions are saved in this browser only. Open the published link to share with your team.</div>`:'')+(samples?`<div class="banner">Sample data is shown so you can try the app. <button data-a="clearSamples">Remove sample data</button></div>`:'');
-  $('#bulk').innerHTML=V.sel.size?`<div class="bulk">${V.sel.size} selected
+  $('#bulk').innerHTML=V.sel.size&&!RO()?`<div class="bulk">${V.sel.size} selected
 <select id="bSt" aria-label="Set call status"><option value="">Set call status…</option>${cfg.statuses.map(x=>`<option>${esc(x.code)}</option>`).join('')}</select>
 <select id="bLead" aria-label="Set type of leads"><option value="">Set type of leads…</option>${cfg.leads.map(x=>`<option>${esc(x)}</option>`).join('')}</select>
 ${isAdmin()?`<button class="btn sm danger" data-a="bulkDel">${ico('trash')} Delete</button>`:''}<button class="btn sm" data-a="bulkClear">Clear</button></div>`:'';
   if(!loaded){$('#list').innerHTML='<div class="empty">Loading submissions…</div>';return}
-  if(!subs.length){$('#list').innerHTML=`<div class="empty"><p>No submissions yet.</p><button class="btn pri" data-a="new">${ico('plus')} New submission</button> <button class="btn" data-a="import">Import old submissions</button></div>`;return}
+  if(!subs.length){$('#list').innerHTML=`<div class="empty"><p>No submissions yet.</p>${RO()?'':`<button class="btn pri" data-a="new">${ico('plus')} New submission</button> <button class="btn" data-a="import">Import old submissions</button>`}</div>`;return}
   const dups=dupMap();
   if(V.view==='inbox'){renderInbox(list);return}
   const keys=allKeys(list).filter(k=>!V.gsel||V.gsel.has(k));
@@ -512,7 +513,7 @@ ${isAdmin()?`<button class="btn sm danger" data-a="bulkDel">${ico('trash')} Dele
     const shown=g.slice((p-1)*V.per,p*V.per);
     if(!g.length)return `<section class="grp" data-k="${esc(k)}"><div class="gh"><button data-a="fold" aria-label="Toggle group">${ico('fold')}</button><h3>${esc(glabel(k))}</h3><span class="n">No submissions match this group</span></div></section>`;
     return `<section class="grp ${V.closed.has(k)?'closed':''}" data-k="${esc(k)}"><div class="gh"><button data-a="fold" aria-label="Toggle group">${ico('fold')}</button><h3>${esc(glabel(k))}</h3><span class="n">${ico('doc')}${g.length.toLocaleString()} Submissions</span></div>
-<div class="gb"><div class="scroll"><table><thead><tr><th><input type="checkbox" class="pickall" aria-label="Select page" style="width:18px;height:18px;accent-color:#ff6a1f" ${shown.every(s=>V.sel.has(s.id))?'checked':''}></th><th>#</th><th>User</th><th></th><th>Username</th><th>Date submitted</th><th>Call Status</th><th>Call time</th><th>Duration</th><th>Mobile number</th><th>Type of leads</th><th>Additional info</th></tr></thead><tbody>${shown.map(s=>row(s,dups)).join('')}</tbody></table></div>
+<div class="gb"><div class="scroll"><table><thead><tr><th>${RO()?'':`<input type="checkbox" class="pickall" aria-label="Select page" style="width:18px;height:18px;accent-color:#ff6a1f" ${shown.every(s=>V.sel.has(s.id))?'checked':''}>`}</th><th>#</th><th>User</th><th></th><th>Username</th><th>Date submitted</th><th>Call Status</th><th>Call time</th><th>Duration</th><th>Mobile number</th><th>Type of leads</th><th>Additional info</th></tr></thead><tbody>${shown.map(s=>row(s,dups)).join('')}</tbody></table></div>
 <nav class="pg"><button data-pg="${p-1}" ${p<=1?'disabled':''} aria-label="Previous page">‹</button>${pages(p,n).map(x=>x==='…'?'<span>…</span>':`<button data-pg="${x}" class="${x===p?'on':''}">${x}</button>`).join('')}<button data-pg="${p+1}" ${p>=n?'disabled':''} aria-label="Next page">›</button>
 <span class="rp">Rows per page <select class="per" aria-label="Rows per page">${[5,10,25,50,100].map(x=>`<option ${x===V.per?'selected':''}>${x}</option>`).join('')}</select></span></nav></div></section>`}).join('')||'<div class="empty">No groups selected.</div>';
 }
@@ -525,11 +526,11 @@ function renderInbox(list){
 function detail(s){
   if(!s)return '';const cm=s.comments||[];const d=dupMap()[normMob(s.mobile)]||[];
   return `<div class="dh">${av(agent(s))}<div><h2>#${esc(s.num)} · ${esc(s.first)} ${esc(s.last)}</h2><span class="hint">Submitted by ${esc(agent(s))} · ${esc(fdt(s.ts))}</span>${s.callStart?`<span class="hint ccall">${ico('phone')} Call ${esc(ftime(s.callStart))} – ${esc(ftime(s.callEnd))} · <b>${esc(fdur(s.dur))}</b></span>`:''}</div></div>
-<form class="form" data-edit="${esc(s.id)}">${fields(s)}
+${RO()?`<dl class="rov"><dt>Username</dt><dd>${esc(uname(s)||'—')}</dd><dt>Mobile number</dt><dd>${esc(s.mobile)}</dd><dt>Type of leads</dt><dd>${esc(s.lead||'—')}</dd><dt>Call status</dt><dd>${s.status?`<span class="chip" style="background:${stc(s.status)}">${esc(s.status)}</span>`:'—'}</dd><dt>Additional info</dt><dd>${esc(s.notes||'—')}</dd></dl>`:`<form class="form" data-edit="${esc(s.id)}">${fields(s)}
 ${d.length>1?`<p class="warn full">This mobile number appears in ${d.length} submissions: ${d.filter(x=>x.id!==s.id).slice(0,4).map(x=>'#'+esc(x.num)+' ('+esc(agent(x))+')').join(', ')}</p>`:''}
-<div class="foot full">${isAdmin()?`<button type="button" class="btn danger" data-a="del" data-id="${esc(s.id)}">${ico('trash')} Delete</button>`:''}<button class="btn pri">Save changes</button></div></form>
+<div class="foot full">${isAdmin()?`<button type="button" class="btn danger" data-a="del" data-id="${esc(s.id)}">${ico('trash')} Delete</button>`:''}<button class="btn pri">Save changes</button></div></form>`}
 <div class="cm"><h4>Comments (${cm.length})</h4>${cm.map(c=>`<div class="c1">${av(names[c.by]||c.name||'Agent')}<div><strong>${esc(names[c.by]||c.name||'Agent')}</strong> <small>${esc(ago(c.t))}</small><p>${esc(c.text)}</p></div></div>`).join('')||'<p class="hint">No comments yet.</p>'}
-<form class="cadd" data-cmt="${esc(s.id)}"><textarea name="t" placeholder="Write a comment…" aria-label="Comment"></textarea><button class="btn pri sm">Post</button></form></div>`;
+${RO()?'':`<form class="cadd" data-cmt="${esc(s.id)}"><textarea name="t" placeholder="Write a comment…" aria-label="Comment"></textarea><button class="btn pri sm">Post</button></form>`}</div>`;
 }
 function fields(s){s=s||{};return `<label>Username<input name="first" value="${esc(uname(s))}" required></label>
 <label>Mobile number <span class="hint">10 digits, starts with 9</span><input name="mobile" value="${esc(s.mobile)}" inputmode="tel" required></label>
@@ -718,7 +719,7 @@ function setMe(id){V.me=id||'';V.peek=null;V.npage=1;try{localStorage.setItem('b
 function renderMe(){const box=$('#iam');if(document.activeElement&&box.contains(document.activeElement))return;if(V.me&&!staffName(V.me))V.me='';
   if(local){box.innerHTML='<span class="lbl">Signed in as</span><select id="meSel" aria-label="Who are you"><option value="">Choose your name</option>'+cfg.staff.map(x=>`<option value="${esc(x.id)}" ${x.id===V.me?'selected':''}>${esc(x.name)}</option>`).join('')+'</select>';return}
   if(isAdmin()){const cur=V.peek||V.me;box.innerHTML='<span class="lbl">Viewing</span><select id="meSel" aria-label="View a staff list">'+(V.me?'':'<option value="">Choose a staff list</option>')+cfg.staff.map(x=>`<option value="${esc(x.id)}" ${x.id===cur?'selected':''}>${esc(x.name)}${x.id===V.me?' (me)':''}</option>`).join('')+'</select>';return}
-  box.innerHTML=V.me?`<span class="lbl">Signed in as</span><b>${esc(staffName(V.me))}</b>`:'<span class="lbl">Account not linked yet</span>'}
+  box.innerHTML=V.me?`<span class="lbl">Signed in as</span> <b>${esc(staffName(V.me))}</b>`:'<span class="lbl">Account not linked yet</span>'}
 async function claim(sid){if(WEB){toast('Ask your admin to assign your staff name');return}const st=cfg.staff.find(x=>x.id===sid);if(!st||!db)return;if(claimer(sid)&&claimer(sid)!==me.id){toast('That name is already linked to another account');return}
   confirmBox('Are you '+st.name+'?','Yes, this is me',()=>db.doc('links/'+me.id).set({staff:sid,t:Date.now()}).then(()=>{store.log('linked their account to '+st.name);toast('Linked to '+st.name)},fail))}
 function setStaff(sid,patch,msg){const c={...cfg,staff:cfg.staff.map(x=>{if(x.id!==sid)return x;const o={...x,...patch};for(const k in o)if(o[k]===undefined||o[k]===false)delete o[k];return o})};return store.cfg(c).then(()=>{msg&&store.log(msg);toast('Saved')},fail)}
@@ -747,7 +748,7 @@ function renderNums(){
   o.innerHTML=`<div class="pane">${V.peek?`<div class="banner" style="margin:0 0 12px">Viewing ${esc(staffName(sid))}'s list. <button data-a="unpeek">Back to Allotment</button></div>`:''}
 <div class="nh">${av(staffName(sid))}<div style="flex:1"><h2>${esc(staffName(sid))}</h2><div class="prog"><i style="width:${pct}%"></i></div><span class="hint" style="font-size:13.5px">${called} of ${all.length} numbers called · ${all.length-called} to go · ${tc} called today</span></div><strong class="big">${pct}%</strong></div>
 <div class="tb" style="padding:14px 0"><button class="btn sm" data-a="todial">${ico('mob')} Open phone dialer</button><div class="seg">${[['todo','To call',all.length-called],['done','Called',called],['all','All',all.length]].map(([k,l,c])=>`<button data-nf="${k}" class="${V.nf===k?'on':''}">${l} (${c})</button>`).join('')}</div>${lsel}<label class="fld q"><svg class="i"><use href="#i-search"/></svg><input id="nq" value="${esc(V.nq)}" placeholder="Search number or name" aria-label="Search my numbers"></label></div>
-${!all.length?'<div class="empty">No numbers allotted yet. The admin adds them in Allotment.</div>':!L.length?`<div class="empty">${V.nf==='todo'&&!t?'All numbers called. Nice work!':'Nothing matches.'}</div>`:`<div class="scroll"><table><thead><tr><th>#</th><th>Mobile number</th><th>Name</th><th>Type of leads</th><th>Calls</th><th>Last result</th><th>Call status</th><th>Additional info</th><th></th></tr></thead><tbody>${shown.map((l,i)=>{const d=V.draft[l.id]||{};return `<tr data-lid="${esc(l.id)}"><td class="num">${(p-1)*per+i+1}</td><td><span class="mob">${esc(fmtM(l.mobile))}</span><button class="cp" data-a="copy" aria-label="Copy number">${ico('copy')}</button></td><td>${esc(((l.first||'')+' '+(l.last||'')).trim()||'—')}</td><td>${esc(l.lead||'')}</td><td class="num">${l.calls||0}</td><td>${l.status?`<span class="chip" style="background:${stc(l.status)}">${esc(l.status)}</span> <span class="hint">${esc(ago(l.lastCall))}</span>`:'<span class="hint">Not called</span>'}</td><td><select class="st ls" style="color:${stc(d.st)}" aria-label="Call status">${stOpts(d.st||'')}</select></td><td><input class="cell w ln" value="${esc(d.notes||'')}" placeholder="${esc(l.notes||'Notes')}" aria-label="Additional info"></td><td><button class="btn pri sm" data-a="logcall">Save call</button></td></tr>`}).join('')}</tbody></table></div>${pager(p,n,'data-npg')}`}</div>`;
+${!all.length?'<div class="empty">No numbers allotted yet. The admin adds them in Allotment.</div>':!L.length?`<div class="empty">${V.nf==='todo'&&!t?'All numbers called. Nice work!':'Nothing matches.'}</div>`:`<div class="scroll"><table><thead><tr><th>#</th><th>Mobile number</th><th>Name</th><th>Type of leads</th><th>Calls</th><th>Last result</th>${RO()?'<th>Last call</th>':'<th>Call status</th><th>Additional info</th><th></th>'}</tr></thead><tbody>${shown.map((l,i)=>{const d=V.draft[l.id]||{};return `<tr data-lid="${esc(l.id)}"><td class="num">${(p-1)*per+i+1}</td><td><span class="mob">${esc(fmtM(l.mobile))}</span><button class="cp" data-a="copy" aria-label="Copy number">${ico('copy')}</button></td><td>${esc(((l.first||'')+' '+(l.last||'')).trim()||'—')}</td><td>${esc(l.lead||'')}</td><td class="num">${l.calls||0}</td><td>${l.status?`<span class="chip" style="background:${stc(l.status)}">${esc(l.status)}</span> <span class="hint">${esc(ago(l.lastCall))}</span>`:'<span class="hint">Not called</span>'}</td>${RO()?`<td>${l.lastDur?'⏱ '+esc(fdur(l.lastDur)):'<span class="hint">—</span>'}</td>`:`<td><select class="st ls" style="color:${stc(d.st)}" aria-label="Call status">${stOpts(d.st||'')}</select></td><td><input class="cell w ln" value="${esc(d.notes||'')}" placeholder="${esc(l.notes||'Notes')}" aria-label="Additional info"></td><td><button class="btn pri sm" data-a="logcall">Save call</button></td>`}</tr>`}).join('')}</tbody></table></div>${pager(p,n,'data-npg')}`}</div>`;
 }
 function logCall(id){const l=leads.find(x=>x.id===id);if(!l)return;const d=V.draft[id]||{};if(!d.st){toast('Choose a call status first');return}
   const notes=(d.notes||'').trim()||l.notes||'';delete V.draft[id];
