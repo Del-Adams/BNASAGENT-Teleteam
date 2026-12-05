@@ -480,8 +480,9 @@ function row(s,dups){
 <td class="num">${esc(s.num)}</td>
 <td><button class="who" data-a="open">${av(agent(s))}<span>${esc(agent(s))}</span></button></td>
 <td><div class="acts"><button data-a="menu" aria-label="More">${ico('dots')}</button><button data-a="open" aria-label="View submission">${ico('doc')}</button><button data-a="cmt" aria-label="Comments">${ico('cmt')}${c?`<b>${c}</b>`:''}</button></div></td>
-<td>${esc(s.first)}</td><td>${esc(s.last)}</td><td>${esc(fdt(s.ts))}</td>
+<td>${esc(uname(s))}</td><td>${esc(fdt(s.ts))}</td>
 <td><select class="st" data-f="status" style="color:${stc(s.status)}" aria-label="Call status">${stOpts(s.status)}</select></td>
+<td style="white-space:nowrap">${s.callStart?esc(ftime(s.callStart))+' – '+esc(ftime(s.callEnd)):'<span class="hint">—</span>'}</td><td style="white-space:nowrap">${s.dur?'<b>⏱ '+esc(fdur(s.dur))+'</b>':'<span class="hint">no timer</span>'}</td>
 <td><input class="cell" data-f="mobile" value="${esc(s.mobile)}" inputmode="tel" aria-label="Mobile number">${isDup?`<span class="dup" title="This number appears ${d.length} times">DUP ×${d.length}</span>`:''}</td>
 <td><select class="st" data-f="lead" style="width:170px;font-weight:500" aria-label="Type of leads">${leadOpts(s.lead)}</select></td>
 <td><input class="cell w" data-f="notes" value="${esc(s.notes)}" aria-label="Additional info"></td></tr>`;
@@ -511,7 +512,7 @@ ${isAdmin()?`<button class="btn sm danger" data-a="bulkDel">${ico('trash')} Dele
     const shown=g.slice((p-1)*V.per,p*V.per);
     if(!g.length)return `<section class="grp" data-k="${esc(k)}"><div class="gh"><button data-a="fold" aria-label="Toggle group">${ico('fold')}</button><h3>${esc(glabel(k))}</h3><span class="n">No submissions match this group</span></div></section>`;
     return `<section class="grp ${V.closed.has(k)?'closed':''}" data-k="${esc(k)}"><div class="gh"><button data-a="fold" aria-label="Toggle group">${ico('fold')}</button><h3>${esc(glabel(k))}</h3><span class="n">${ico('doc')}${g.length.toLocaleString()} Submissions</span></div>
-<div class="gb"><div class="scroll"><table><thead><tr><th><input type="checkbox" class="pickall" aria-label="Select page" style="width:18px;height:18px;accent-color:#ff6a1f" ${shown.every(s=>V.sel.has(s.id))?'checked':''}></th><th>#</th><th>User</th><th></th><th>First name</th><th>Last name</th><th>Date submitted</th><th>Call Status</th><th>Mobile number</th><th>Type of leads</th><th>Additional info</th></tr></thead><tbody>${shown.map(s=>row(s,dups)).join('')}</tbody></table></div>
+<div class="gb"><div class="scroll"><table><thead><tr><th><input type="checkbox" class="pickall" aria-label="Select page" style="width:18px;height:18px;accent-color:#ff6a1f" ${shown.every(s=>V.sel.has(s.id))?'checked':''}></th><th>#</th><th>User</th><th></th><th>Username</th><th>Date submitted</th><th>Call Status</th><th>Call time</th><th>Duration</th><th>Mobile number</th><th>Type of leads</th><th>Additional info</th></tr></thead><tbody>${shown.map(s=>row(s,dups)).join('')}</tbody></table></div>
 <nav class="pg"><button data-pg="${p-1}" ${p<=1?'disabled':''} aria-label="Previous page">‹</button>${pages(p,n).map(x=>x==='…'?'<span>…</span>':`<button data-pg="${x}" class="${x===p?'on':''}">${x}</button>`).join('')}<button data-pg="${p+1}" ${p>=n?'disabled':''} aria-label="Next page">›</button>
 <span class="rp">Rows per page <select class="per" aria-label="Rows per page">${[5,10,25,50,100].map(x=>`<option ${x===V.per?'selected':''}>${x}</option>`).join('')}</select></span></nav></div></section>`}).join('')||'<div class="empty">No groups selected.</div>';
 }
@@ -530,7 +531,7 @@ ${d.length>1?`<p class="warn full">This mobile number appears in ${d.length} sub
 <div class="cm"><h4>Comments (${cm.length})</h4>${cm.map(c=>`<div class="c1">${av(names[c.by]||c.name||'Agent')}<div><strong>${esc(names[c.by]||c.name||'Agent')}</strong> <small>${esc(ago(c.t))}</small><p>${esc(c.text)}</p></div></div>`).join('')||'<p class="hint">No comments yet.</p>'}
 <form class="cadd" data-cmt="${esc(s.id)}"><textarea name="t" placeholder="Write a comment…" aria-label="Comment"></textarea><button class="btn pri sm">Post</button></form></div>`;
 }
-function fields(s){s=s||{};return `<label>First name<input name="first" value="${esc(s.first)}" required></label><label>Last name<input name="last" value="${esc(s.last)}"></label>
+function fields(s){s=s||{};return `<label>Username<input name="first" value="${esc(uname(s))}" required></label>
 <label>Mobile number <span class="hint">10 digits, starts with 9</span><input name="mobile" value="${esc(s.mobile)}" inputmode="tel" required></label>
 <label>Call status<select name="status">${stOpts(s.status)}</select></label>
 <label class="full">Type of leads<select name="lead">${leadOpts(s.lead)}</select></label>
@@ -571,6 +572,7 @@ const popOff=()=>{$('#pop').classList.remove('on');popFn=null};
 function confirmBox(msg,okLabel,fn){modal(`<div class="mh"><h2>${esc(msg)}</h2></div><div class="foot"><button class="btn" data-a="close">Cancel</button><button class="btn pri" id="okBtn">${esc(okLabel)}</button></div>`);$('#okBtn').onclick=()=>{closeAll();fn()}}
 
 function newForm(){modal(`<div class="mh"><h2>New submission</h2><button class="x" data-a="close" aria-label="Close">${ico('x')}</button></div><form class="form" id="fNew">${fields({lead:V.group==='lead'&&V.gsel&&V.gsel.size===1?[...V.gsel][0]:''})}<div class="foot full"><button type="button" class="btn" data-a="close">Cancel</button><button class="btn" name="again" value="1">Save and add another</button><button class="btn pri">Submit</button></div></form>`)}
+function uname(s){return [s.first,s.last].filter(Boolean).join(' ')}
 function readForm(f){const d=Object.fromEntries(new FormData(f));for(const k in d)d[k]=String(d[k]).trim();return d}
 function dupWarn(f,selfId){const k=normMob(f.mobile.value);const w=f.querySelector('#dupw');if(!w)return;const d=k.length>=7?subs.filter(s=>s.id!==selfId&&normMob(s.mobile)===k):[];const bad=k&&!/^9\d{9}$/.test(k);w.innerHTML=(d.length?`<p class="warn">Already submitted ${d.length}× — latest #${esc(d[0].num)} by ${esc(agent(d[0]))}, ${esc(fdt(d[0].ts))}, status ${esc(d[0].status||'blank')}.</p>`:'')+(bad?'<p class="warn">Check the number: expected 10 digits starting with 9.</p>':'')}
 const nextNum=()=>subs.reduce((m,s)=>Math.max(m,+s.num||0),1000)+1;
@@ -600,7 +602,7 @@ ${isAdmin()?'':'<p class="warn">Only editors of this app can change the form opt
     $('#saveCfg').onclick=()=>{const c={statuses:st.filter(x=>x.code).map(x=>({code:x.code,label:x.label.trim(),color:x.color})),leads:[...new Set(ld.map(x=>x.trim()).filter(Boolean))],staff:sf.filter(x=>x.name.trim()).map(x=>{const o={id:x.id,name:x.name.trim()};if(x.uid)o.uid=x.uid;if(x.mgr)o.mgr=true;return o})};store.cfg(c).then(()=>{store.log('updated the form options');toast('Form options saved')},fail);closeAll()};
   };draw();
 }
-function csvRows(list){const h=['#','Agent','First name','Last name','Date submitted (PH time)','Call status','Mobile number','Type of leads','Additional info','Comments','Call start (PH time)','Call end (PH time)','Duration','Duration (seconds)'];const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return [h,...list.map(s=>[s.num,agent(s),s.first,s.last,fdt(s.ts),s.status,s.mobile,s.lead,s.notes,(s.comments||[]).length,s.callStart?dayKey(s.callStart)+' '+ftime(s.callStart):'',s.callEnd?ftime(s.callEnd):'',fdur(s.dur),s.dur?Math.round(s.dur/1000):''])].map(r=>r.map(q).join(',')).join('\n')}
+function csvRows(list){const h=['#','Agent','Username','Date submitted (PH time)','Call status','Mobile number','Type of leads','Additional info','Comments','Call start (PH time)','Call end (PH time)','Duration','Duration (seconds)'];const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return [h,...list.map(s=>[s.num,agent(s),uname(s),fdt(s.ts),s.status,s.mobile,s.lead,s.notes,(s.comments||[]).length,s.callStart?dayKey(s.callStart)+' '+ftime(s.callStart):'',s.callEnd?ftime(s.callEnd):'',fdur(s.dur),s.dur?Math.round(s.dur/1000):''])].map(r=>r.map(q).join(',')).join('\n')}
 async function exportCsv(){const list=filtered();const data=csvRows(list);const fn='buenas-submissions-'+(V.date||today())+'.csv';
   try{const dl=await window.claude?.use?.('downloads');if(dl){await dl.save({filename:fn,data});toast('Exported '+list.length+' submissions');return}}catch(e){}
   try{await navigator.clipboard.writeText(data);toast('CSV copied to clipboard ('+list.length+' rows)')}catch(e){toast('Export is not available here')}}
@@ -693,7 +695,7 @@ document.addEventListener('input',e=>{if(e.target.matches('.ln')){const id=e.tar
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;
   if(f.id==='fNew'){const d=readForm(f);if(!d.first||!d.mobile)return;const again=e.submitter&&e.submitter.name==='again';create(d).then(o=>{store.log('submitted #'+o.num+' ('+o.first+' '+o.last+')',o.num);toast('Submission #'+o.num+' saved')},fail);if(again){f.reset();f.querySelector('#dupw').innerHTML='';f.first.focus()}else closeAll();return}
-  if(f.dataset.edit){const s=subs.find(x=>x.id===f.dataset.edit);if(!s)return;const d=readForm(f);d.mobile=normMob(d.mobile)||d.mobile;const ch=Object.keys(d).filter(k=>(s[k]||'')!==d[k]);if(!ch.length){toast('No changes');return}
+  if(f.dataset.edit){const s=subs.find(x=>x.id===f.dataset.edit);if(!s)return;const d=readForm(f);if(s.last&&'first' in d)d.last='';d.mobile=normMob(d.mobile)||d.mobile;const ch=Object.keys(d).filter(k=>(s[k]||'')!==d[k]);if(!ch.length){toast('No changes');return}
     const p={};ch.forEach(k=>p[k]=d[k]);p.upd=Date.now();f.querySelector('.btn.pri').blur();store.upd(s.id,p).then(()=>{store.log('edited #'+s.num+' ('+ch.join(', ')+')',s.num);toast('Saved')},fail);return}
   if(f.dataset.cmt){const s=subs.find(x=>x.id===f.dataset.cmt);const txt=f.t.value.trim();if(!s||!txt)return;const c={by:me.id,t:Date.now(),text:txt.slice(0,2000)};f.t.value='';f.t.blur();store.upd(s.id,{comments:[...(s.comments||[]),c]}).then(()=>store.log('commented on #'+s.num,s.num),fail)}
 });
@@ -766,7 +768,7 @@ function moveNums(list,from){if(!list.length){toast('No uncalled numbers to move
   $('#fMove').onsubmit=async e=>{e.preventDefault();e.stopPropagation();const to=e.target.to.value;const ids=cfg.staff.filter(x=>x.id!==from).map(x=>x.id);let k=0;
     try{await pool(list,l=>store.lupd(l.id,{staff:to==='__split'?ids[k++%ids.length]:to}),4,d=>{$('#mprev').textContent='Moving '+d+' of '+list.length+'…'});store.log('moved '+list.length+' numbers'+(from?' from '+staffName(from):'')+(to==='__split'?' (split evenly)':' to '+staffName(to)));closeAll();toast(list.length+' numbers moved')}catch(err){fail(err)}}}
 function rowsFrom(txt,csv){const out=[];
-  if(csv){const r=parseCsv(csv);if(r.length){const h=r[0].map(x=>x.toLowerCase().trim());const f=(...a)=>h.findIndex(x=>a.some(k=>x.includes(k)));const ix={m:f('mobile','phone','number','contact'),fi:f('first'),la:f('last'),ld:f('lead','type'),st:f('staff','agent','assign')};
+  if(csv){const r=parseCsv(csv);if(r.length){const h=r[0].map(x=>x.toLowerCase().trim());const f=(...a)=>h.findIndex(x=>a.some(k=>x.includes(k)));const ix={m:f('mobile','phone','number','contact'),fi:f('first','user'),la:f('last'),ld:f('lead','type'),st:f('staff','agent','assign')};
     const body=ix.m>=0?r.slice(1):r;for(const x of body){const g=i=>i>=0?(x[i]||'').trim():'';out.push({mobile:ix.m>=0?g(ix.m):x[0],first:g(ix.fi),last:g(ix.la),lead:g(ix.ld).toUpperCase(),staff:g(ix.st)})}}}
   for(const line of (txt||'').split(/\r?\n/)){const c=line.split(/[,\t;]/).map(x=>x.trim());if(c[0])out.push({mobile:c[0],first:c[1]||'',last:c[2]||''})}
   return out.map(x=>({...x,mobile:normMob(x.mobile)})).filter(x=>x.mobile.length>=7)}
