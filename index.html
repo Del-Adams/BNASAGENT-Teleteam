@@ -109,7 +109,7 @@ td.num{font-variant-numeric:tabular-nums;color:var(--mut)}
 .acts button:hover{background:var(--soft);color:var(--redd)}
 .acts b{position:absolute;top:2px;right:0;background:var(--grad);color:#1a0d05;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;padding:0 3px}
 .cell,.st{height:38px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:0 10px;font-size:15px}
-.cell{width:140px}.cell.w{width:200px}.ntxt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;width:260px;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}.ntxt:hover{color:var(--red,#ff6a1f)}.nadd{color:var(--mut);font-size:13px}
+.cell{width:140px}.cell.w{width:200px}textarea.cell.note{width:280px;height:auto;min-height:38px;padding:8px 10px;line-height:1.35;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere;display:block;font-family:inherit;color:inherit}.ntxt{min-width:200px;max-width:320px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35}
 .st{width:110px;font-weight:600}
 .dup{margin-left:6px;font-size:11px;font-weight:700;color:var(--goldk);background:var(--goldt);border-radius:6px;padding:2px 6px}
 .none{padding:0 16px 16px;color:var(--mut)}
@@ -486,7 +486,7 @@ function row(s,dups){
 <td style="white-space:nowrap">${s.callStart?esc(ftime(s.callStart))+' – '+esc(ftime(s.callEnd)):'<span class="hint">—</span>'}</td><td style="white-space:nowrap">${s.dur?'<b>⏱ '+esc(fdur(s.dur))+'</b>':'<span class="hint">no timer</span>'}</td>
 <td>${RO()?esc(s.mobile):`<input class="cell" data-f="mobile" value="${esc(s.mobile)}" inputmode="tel" aria-label="Mobile number">`}${isDup?`<span class="dup" title="This number appears ${d.length} times">DUP ×${d.length}</span>`:''}</td>
 <td>${RO()?esc(s.lead||'—'):`<select class="st" data-f="lead" style="width:170px;font-weight:500" aria-label="Type of leads">${leadOpts(s.lead)}</select>`}</td>
-<td class="ntd">${s.notes?`<button class="ntxt" data-a="open" title="${esc(s.notes)}">${esc(s.notes)}</button>`:(RO()?'':`<button class="ntxt nadd" data-a="open">+ Add info</button>`)}</td></tr>`;
+<td class="ntd">${RO()?`<div class="ntxt">${esc(s.notes||'')}</div>`:`<textarea class="cell w note" data-f="notes" rows="${Math.min(6,Math.max(1,Math.ceil((s.notes||'').length/30)))}" aria-label="Additional info">${esc(s.notes||'')}</textarea>`}</td></tr>`;
 }
 function renderSubs(){
   $('#mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===V.view));
