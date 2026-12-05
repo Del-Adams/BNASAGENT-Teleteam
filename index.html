@@ -109,7 +109,7 @@ td.num{font-variant-numeric:tabular-nums;color:var(--mut)}
 .acts button:hover{background:var(--soft);color:var(--redd)}
 .acts b{position:absolute;top:2px;right:0;background:var(--grad);color:#1a0d05;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;padding:0 3px}
 .cell,.st{height:38px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:0 10px;font-size:15px}
-.cell{width:140px}.cell.w{width:200px}
+.cell{width:140px}.cell.w{width:200px}textarea.cell.note{width:280px;height:auto;min-height:38px;padding:8px 10px;line-height:1.35;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere;display:block;font-family:inherit;color:inherit}.ntxt{min-width:200px;max-width:320px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35}
 .st{width:110px;font-weight:600}
 .dup{margin-left:6px;font-size:11px;font-weight:700;color:var(--goldk);background:var(--goldt);border-radius:6px;padding:2px 6px}
 .none{padding:0 16px 16px;color:var(--mut)}
@@ -386,7 +386,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ico=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const PAL=['#ff6a1f','#3d8bff','#2fbf7a','#e0a000','#a06bff','#1fb5c9','#e8508a','#7d8794','#6aa832','#d9773a'];
-const DEF={statuses:[{code:'INC',label:'',color:'#3d8bff'},{code:'CBR',label:'Call back request',color:'#ffb300'},{code:'CBC',label:'',color:'#2fbf7a'},{code:'KOR',label:'',color:'#a06bff'},{code:'NA',label:'No answer',color:'#8a94a3'},{code:'BUSY',label:'Busy line',color:'#1fb5c9'},{code:'WN',label:'Wrong number',color:'#ef3b2d'},{code:'DNC',label:'Do not call',color:'#7a7a80'}],leads:['1 DAY RETENTION','3 DAYS RETENTION','7 DAYS RETENTION','NEW PLAYER','INACTIVE PLAYER','RETURNING PLAYER','VIP PLAYER'],staff:['Tele Diane','Tele Anna','Tele Bea','Tele Carla','Tele Ella','Tele Faith','Tele Gwen','Tele Hazel','Tele Ivy','Tele Jane','Tele Kim'].map((n,i)=>({id:'st'+(i+1),name:n}))};
+const DEF={statuses:[{code:'INC',label:'Incomplete',color:'#3d8bff'},{code:'CBR',label:'Call back request',color:'#ffb300'},{code:'CBC',label:'Cannot be completed',color:'#2fbf7a'},{code:'KOR',label:'Keep on ringing',color:'#a06bff'},{code:'NA',label:'No answer',color:'#8a94a3'},{code:'BUSY',label:'Busy line',color:'#1fb5c9'},{code:'WN',label:'Wrong number',color:'#ef3b2d'},{code:'DNC',label:'Do not call',color:'#7a7a80'}],leads:['1 DAY RETENTION','3 DAYS RETENTION','7 DAYS RETENTION','NEW PLAYER','INACTIVE PLAYER','RETURNING PLAYER','VIP PLAYER'],staff:['Tele Diane','Tele Anna','Tele Bea','Tele Carla','Tele Ella','Tele Faith','Tele Gwen','Tele Hazel','Tele Ivy','Tele Jane','Tele Kim'].map((n,i)=>({id:'st'+(i+1),name:n}))};
 let leads=[],subs=[],cfg=DEF,acts=[],db=null,user=null,me={id:'local'},names={},canAdmin=true,isOwn=false,links={},pend=[],WR=null,local=true,loaded=false,dirty=false;
 const V={lt:'',df:'todo',dq:'',dn:40,nf:'todo',nq:'',npage:1,peek:null,draft:{},me:'',tab:'subs',view:'table',q:'',date:'',group:'lead',gsel:null,stF:null,mine:false,closed:new Set,pages:{},per:10,sel:new Set,open:null};
 try{const p=JSON.parse(localStorage.getItem('buenas-ui')||'{}');Object.assign(V,{view:p.view||V.view,group:p.group||V.group,per:p.per||V.per})}catch(e){}
@@ -486,7 +486,7 @@ function row(s,dups){
 <td style="white-space:nowrap">${s.callStart?esc(ftime(s.callStart))+' – '+esc(ftime(s.callEnd)):'<span class="hint">—</span>'}</td><td style="white-space:nowrap">${s.dur?'<b>⏱ '+esc(fdur(s.dur))+'</b>':'<span class="hint">no timer</span>'}</td>
 <td>${RO()?esc(s.mobile):`<input class="cell" data-f="mobile" value="${esc(s.mobile)}" inputmode="tel" aria-label="Mobile number">`}${isDup?`<span class="dup" title="This number appears ${d.length} times">DUP ×${d.length}</span>`:''}</td>
 <td>${RO()?esc(s.lead||'—'):`<select class="st" data-f="lead" style="width:170px;font-weight:500" aria-label="Type of leads">${leadOpts(s.lead)}</select>`}</td>
-<td>${RO()?esc(s.notes||''):`<input class="cell w" data-f="notes" value="${esc(s.notes)}" aria-label="Additional info">`}</td></tr>`;
+<td class="ntd">${RO()?`<div class="ntxt">${esc(s.notes||'')}</div>`:`<textarea class="cell w note" data-f="notes" rows="${Math.min(6,Math.max(1,Math.ceil((s.notes||'').length/30)))}" aria-label="Additional info">${esc(s.notes||'')}</textarea>`}</td></tr>`;
 }
 function renderSubs(){
   $('#mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===V.view));
