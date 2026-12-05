@@ -33,7 +33,7 @@ h1,h2,h3,.kpi strong{font-family:Archivo,Inter,sans-serif}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [hidden]{display:none!important}
 .app{display:grid;grid-template-columns:72px minmax(0,1fr);height:100%}
-.ver{margin-top:auto;font-size:11px;opacity:.55;padding:10px 4px;text-align:center}.rail{background:var(--rail);border-right:1px solid var(--line);color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0}
+.rtog{display:none!important}.ver{font-size:11px;opacity:.55;padding:10px 4px;text-align:center}.rail{background:var(--rail);border-right:1px solid var(--line);color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0}
 .logo{width:46px;height:46px;display:grid;place-items:center;margin-bottom:14px}.logo svg{width:40px;height:27px}
 .brand{display:flex;align-items:center;gap:10px;flex:none}.brand svg{width:48px;height:32px;flex:none}
 .wm{display:flex;flex-direction:column;line-height:1}
@@ -268,7 +268,7 @@ td.num{font-variant-numeric:tabular-nums;color:var(--mut)}
 .rail.adm .rmore{display:flex!important}.rail.adm [data-tab=users],.rail.adm [data-tab=sum],.rail.adm [data-tab=act]{display:none}
 .iam .lbl{display:none}.brand .wm{display:none}.app{grid-template-columns:minmax(0,1fr)}.rail{order:2;flex-direction:row}.logo{display:none}.inbox{grid-template-columns:minmax(0,1fr)}.ilist{max-height:300px;border-right:0;border-bottom:1px solid var(--line)}.perm{display:none}.fh .btn span{display:none}.srch{display:none}.fh .btn{width:42px;padding:0;justify-content:center}.fh .btn.pri span{display:inline}.fh .btn.pri{width:auto;padding:0 14px}}
 @media(max-width:520px){.nh{padding:14px}.nh>.av{display:none}.nh h2{font-size:20px}.nh .big{font-size:30px}.iam .lbl{display:none}.mode span{display:none}.wm small{display:none}.wm b{font-size:19px}.form{grid-template-columns:minmax(0,1fr)}.me span{display:none}.fld.q{flex:1 1 100%}.top .srch{flex:1}}
-@media(min-width:761px){.app{grid-template-columns:200px minmax(0,1fr)}.rail{align-items:stretch;padding:12px 10px}.logo{margin:0 0 14px 4px}
+@media(min-width:761px){.rail .rtog{display:flex!important;margin-top:auto}.app{transition:grid-template-columns .18s}body.rc .app{grid-template-columns:72px minmax(0,1fr)}body.rc .rail .rl,body.rc .ver{display:none}body.rc .rail button{justify-content:center;padding:0}body.rc .logo{margin:0 auto 14px}body.rc .rtog .ch{transform:rotate(180deg);transform-origin:14.5px 12px}.app{grid-template-columns:200px minmax(0,1fr)}.rail{align-items:stretch;padding:12px 10px}.logo{margin:0 0 14px 4px}
 .rail button{width:100%;height:44px;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:0 14px;font-weight:600;font-size:14.5px;text-align:left}
 .rail .rl{display:inline;white-space:nowrap}.rail button svg.i{width:20px;height:20px}.tabs{display:none}}
 @media(prefers-reduced-motion:reduce){.drawer{transition:none}}
@@ -315,7 +315,8 @@ td.num{font-variant-numeric:tabular-nums;color:var(--mut)}
     <button data-tab="sum" title="Summary" aria-label="Summary"><svg class="i"><use href="#i-chart"/></svg><span class="rl">Summary</span></button>
     <button data-tab="act" title="Activity" aria-label="Activity"><svg class="i"><use href="#i-act"/></svg><span class="rl">Activity</span></button>
     <button data-a="railmore" class="rmore" aria-label="More pages"><svg class="i"><use href="#i-dots"/></svg><span class="rl">More</span></button>
-    <span class="ver">Version 8 · Dec 6</span>
+    <button class="rtog" data-a="railtog" title="Hide sidebar" aria-label="Hide or show sidebar"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path class="ch" d="M15.5 10l-2 2 2 2"/></svg><span class="rl">Hide sidebar</span></button>
+    <span class="ver">Version 9 · Dec 6</span>
   </nav>
   <div class="main">
     <header class="top">
@@ -396,6 +397,7 @@ try{V.me=localStorage.getItem('buenas-me')||''}catch(e){}
 const claimer=sid=>{const st=cfg.staff.find(x=>x.id===sid);if(!st)return '';if(st.uid)return st.uid;let best='',bt=Infinity;for(const [u,l] of Object.entries(links))if(l.staff===sid&&!cfg.staff.some(x=>x.uid===u)&&(l.t||0)<bt){bt=l.t||0;best=u}return best};
 const WEB=!!window.BUENAS_WEB,RAIL=!!window.BUENAS_RAIL;let cfgInit=false;
 const myStaff=()=>{if(local)return V.me;if(WR&&WR.staff&&staffName(WR.staff))return WR.staff;const s=cfg.staff.find(x=>x.uid===me.id);if(s)return s.id;const l=links[me.id];return l&&claimer(l.staff)===me.id?l.staff:''};
+try{if(localStorage.getItem('buenas-rail'))document.body.classList.add('rc')}catch(e){}
 const RO=()=>RAIL&&!isAdmin();
 const isAdmin=()=>local||isOwn||!!(cfg.staff.find(x=>x.id===myStaff())||{}).mgr;
 const saveUI=()=>{try{localStorage.setItem('buenas-ui',JSON.stringify({view:V.view,group:V.group,per:V.per}))}catch(e){}};
@@ -650,6 +652,7 @@ document.addEventListener('click',e=>{
   else if(act==='peekpick'){V.peek=a.dataset.id;V.npage=1;render()}
   else if(act==='copy'){const l=leads.find(x=>x.id===t.closest('[data-lid]').dataset.lid);if(l){const c=/^9\d{9}$/.test(l.mobile)?'+63'+l.mobile:l.mobile;navigator.clipboard.writeText(c).then(()=>toast('Copied '+c),()=>toast(c))}}
   else if(act==='logcall')logCall(t.closest('[data-lid]').dataset.lid);
+  else if(act==='railtog'){const c=!document.body.classList.contains('rc');document.body.classList.toggle('rc',c);try{localStorage.setItem('buenas-rail',c?'1':'')}catch(e){}a.title=c?'Show sidebar':'Hide sidebar';const l=a.querySelector('.rl');if(l)l.textContent=c?'Show sidebar':'Hide sidebar'}
   else if(act==='todial'){location.hash='dialer'}
   else if(act==='enter')enter(a.dataset.w);
   else if(act==='approve'){const r=a.closest('.preq');const uid=r.dataset.uid;const sid=r.querySelector('.pst').value;const adm=r.querySelector('.pad').checked;const u=pend.find(x=>x.id===uid);
@@ -868,7 +871,7 @@ ${V.peek?`<div class="banner" style="margin:0 0 12px">Viewing ${esc(staffName(si
 <div class="dfil"><div class="seg">${[['todo','To call',all.length-called],['done','Called',called],['all','All',all.length]].map(([k,l,c])=>`<button data-df="${k}" class="${V.df===k?'on':''}">${l} ${c}</button>`).join('')}</div>${ltSel(all,"dlt")}<label class="fld" style="flex:1 1 100%"><svg class="i"><use href="#i-search"/></svg><input id="dq" value="${esc(V.dq)}" placeholder="Search number or name" aria-label="Search" style="width:100%"></label></div>
 ${!all.length?'<div class="empty">No numbers allotted to you yet.</div>'+(local?pasteBox():''):!L.length?`<div class="empty">${V.df==='todo'&&!q?'All numbers called. Nice work!':'Nothing matches.'}</div>`:shown.map((l,i)=>{const nm=((l.first||'')+' '+(l.last||'')).trim();return `<div class="dc ${i===0&&V.df==='todo'&&!q?'next':''}" data-lid="${esc(l.id)}">${i===0&&V.df==='todo'&&!q?'<span class="tag">NEXT UP</span>':''}<a class="dnum" href="${esc(telOf(l.mobile))}" data-a="dial">${esc(fmtM(l.mobile))}</a><a class="callbtn" href="${esc(telOf(l.mobile))}" data-a="dial" aria-label="Call ${esc(fmtM(l.mobile))}">${ico('phone')}</a><span class="dmeta">${esc(nm||'No name')}${l.lead?' · '+esc(l.lead):''}</span><span class="dcount ${l.calls>0?'':'zero'}">${l.calls>0?`<b class="cnum">${ico('phone')} Called ${l.calls}×</b>${l.status?` · last <span class="chip" style="background:${stc(l.status)}">${esc(l.status)}</span>`:''}${l.lastDur?` · <b class="cdur">⏱ ${esc(fdur(l.lastDur))}</b>`:' · <span class="ctot">⏱ no timer (old call)</span>'}${l.totDur&&l.calls>1?` <span class="ctot">(total ${esc(fdur(l.totDur))})</span>`:''}`:'Not called yet'}</span><div class="dacts"><button data-a="copy">${ico('copy')} Copy</button><button data-a="result">${ico('pen')} Log result</button></div></div>`}).join('')}
 ${L.length>V.dn?`<button class="btn" style="width:100%;justify-content:center" data-a="more">Show more (${L.length-V.dn} left)</button>`:''}
-<p class="hint" style="text-align:center;font-size:12.5px;margin-top:18px">Tap a number to call it with your phone. If your phone does not open the dialer, tap Copy and paste it into your Phone app.<br><span style="opacity:.6">Version 8 · Dec 6</span></p></div>`;
+<p class="hint" style="text-align:center;font-size:12.5px;margin-top:18px">Tap a number to call it with your phone. If your phone does not open the dialer, tap Copy and paste it into your Phone app.<br><span style="opacity:.6">Version 9 · Dec 6</span></p></div>`;
 }
 function callLog(l){const L=subs.filter(s=>normMob(s.mobile)===l.mobile).sort((a,b)=>(b.callStart||b.ts)-(a.callStart||a.ts)).slice(0,8);if(!L.length)return '';
   return `<div class="clog"><b>Call log</b>${L.map(s=>`<div class="clr"><span>${esc(fdt(s.callStart||s.ts))}</span>${s.status?`<span class="chip" style="background:${stc(s.status)}">${esc(s.status)}</span>`:'<span></span>'}<span class="cd">${s.dur?'⏱ '+esc(fdur(s.dur)):'<i>no timer</i>'}</span></div>`).join('')}</div>`}
