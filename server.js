@@ -184,6 +184,12 @@ const server = http.createServer(async (req, res) => {
     let f = path.normalize(path.join(PUB, decodeURIComponent(url.pathname)));
     if (!f.startsWith(PUB)) { res.writeHead(403); return res.end(); }
     if (f === PUB || f.endsWith(path.sep)) f = path.join(PUB, 'index.html');
+    // index.html / rail.js uploaded at the top of the repo win over the copies in public/
+    const base = path.basename(f);
+    if (path.dirname(f) === PUB && (base === 'index.html' || base === 'rail.js')) {
+      const top = path.join(__dirname, base);
+      try { const t = fs.readFileSync(top, 'utf8'); if (base === 'rail.js' ? t.includes('buenas') : t.includes('rail.js')) f = top; } catch (e) {}
+    }
     fs.readFile(f, (err, data) => {
       if (err) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('Not found'); }
       res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' });
