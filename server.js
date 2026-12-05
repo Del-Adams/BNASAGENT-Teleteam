@@ -12,6 +12,7 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const SECRET = process.env.SESSION_SECRET || crypto.createHash('sha256').update('buenas:' + ADMIN_PASSWORD).digest('hex');
 const PUB = path.join(__dirname, 'public');
 const COLS = new Set(['config', 'leads', 'subs', 'activity', 'pins']);
+const LEAD_CALL_FIELDS = new Set(['status', 'calls', 'lastCall', 'notes', 'lastDur', 'totDur']);
 const NUM_BASE = 3005800;
 
 /* ---------- storage ---------- */
@@ -116,11 +117,11 @@ async function apply(role, op) {
   if (op.op !== 'delete' && !next) throw 400;
   if (!role.admin) {
     const mine = d => d && d.staff === role.staff;
-    if (col === 'leads') { if (op.op !== 'update' || !mine(cur) || next.staff !== cur.staff) throw 403; }
+    // agents: only log calls (update call fields on their own numbers, add new submissions); no edits or deletes
+    if (col === 'leads') { if (op.op !== 'update' || !mine(cur) || Object.keys(op.data || {}).some(k => !LEAD_CALL_FIELDS.has(k))) throw 403; }
     else if (col === 'subs') {
-      if (op.op === 'delete') throw 403;
-      if (cur) { if (!(mine(cur) || cur.by === role.id) || next.staff !== cur.staff) throw 403; }
-      else if (next.by !== role.id || (next.staff && next.staff !== role.staff)) throw 403;
+      if (cur || op.op !== 'set') throw 403;
+      if (next.by !== role.id || (next.staff && next.staff !== role.staff)) throw 403;
     } else if (col === 'activity') { if (cur || op.op !== 'set' || next.by !== role.id) throw 403; }
     else throw 403;
   }
