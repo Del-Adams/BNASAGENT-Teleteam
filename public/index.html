@@ -232,6 +232,9 @@ td.num{font-variant-numeric:tabular-nums;color:var(--mut)}
 .lkfile{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--field)}.lkfile div{display:flex;flex-direction:column;gap:2px}.lkfile .hint{font-size:13px}.lkic{width:40px;height:40px;border-radius:10px;background:var(--grad);color:#1a0d05;display:grid;place-items:center;flex:none}.dlurl{display:inline-block;margin-top:2px;padding:2px 8px;border-radius:6px;background:var(--field);border:1px solid var(--line);font-size:13px;word-break:break-all}.lksteps{margin:0;padding-left:20px;font-size:14px;line-height:1.6}
 .plbox .hint{margin:0;font-size:13.5px}.plbox textarea{height:80px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);padding:10px;font-size:13px;resize:vertical}
 .lnkb{border:0;background:none;color:var(--redd);font-weight:600;font-size:12.5px;padding:0 0 0 4px;cursor:pointer}
+.ctime{display:flex;align-items:center;gap:6px;margin:0 0 10px;color:var(--redd);font-weight:600;font-size:14px}.ctime svg.i{width:16px;height:16px}.ccall{display:flex;align-items:center;gap:5px;margin-top:3px}.ccall svg.i{width:14px;height:14px}
+.dcount{grid-column:1;display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:13px;color:var(--mut);margin-top:4px}.dcount .cnum{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,#ff6a1f 18%,transparent);color:var(--redd);font-weight:700}.dcount .cnum svg.i{width:13px;height:13px}.dcount .cdur{color:var(--ink);font-weight:700}.dcount .ctot{color:var(--mut);font-size:12px}.clog{margin-top:10px;display:flex;flex-direction:column;gap:4px;font-size:13px;max-height:150px;overflow:auto}.clog>b{font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}.clr{display:grid;grid-template-columns:auto auto 1fr;gap:8px;align-items:center}.clr .cd{text-align:right;font-weight:700}.clr .chip{font-size:11px}
+.dcount.zero{color:var(--mut);font-style:italic}.dcount .chip{font-size:11px}
 .stc-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:14px}.stc-h .hint{font-size:13px}.stc{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;max-height:230px;overflow:auto;padding:2px}.stck{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);cursor:pointer;font-weight:500;font-size:14px}.stck input{width:18px;height:18px;accent-color:#ff6a1f;flex:none}.stck:has(input:checked){border-color:#ff6a1f}.stck .av{width:26px;height:26px;font-size:11px}
 .dfil{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .dfil .seg{flex:1 1 auto}.dfil .dlt{flex:1 1 100%}.dfil .dlt select,#ltSel{width:100%;flex:1;min-width:0;max-width:none;background:transparent;border:0;color:inherit;font:inherit;font-weight:600;padding:0;outline:0}#ltSel option{background:var(--card,#1a1a1d);color:var(--ink,#fff)}.dfil .seg button{flex:1;padding:9px 8px}
@@ -239,7 +242,7 @@ td.num{font-variant-numeric:tabular-nums;color:var(--mut)}
 .dc.next{border-color:var(--red);box-shadow:var(--glow)}
 .dc .tag{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--redd)}
 .dnum{font:800 24px/1.1 Archivo,sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--ink);text-decoration:none;white-space:nowrap}
-.callbtn{width:64px;height:64px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#1a0d05;grid-row:1/4;grid-column:2;box-shadow:0 8px 20px -8px #ff6a1f}
+.callbtn{width:64px;height:64px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#1a0d05;grid-row:1/5;grid-column:2;box-shadow:0 8px 20px -8px #ff6a1f}
 .callbtn svg{width:28px;height:28px;stroke-width:2.2}
 .callbtn:active{transform:scale(.95)}
 .dmeta{color:var(--mut);font-size:14px}
@@ -394,9 +397,11 @@ const myStaff=()=>{if(local)return V.me;if(WR&&WR.staff&&staffName(WR.staff))ret
 const isAdmin=()=>local||isOwn||!!(cfg.staff.find(x=>x.id===myStaff())||{}).mgr;
 const saveUI=()=>{try{localStorage.setItem('buenas-ui',JSON.stringify({view:V.view,group:V.group,per:V.per}))}catch(e){}};
 const pad=n=>String(n).padStart(2,'0');
-const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+/* all dates and times are shown in Philippine time (UTC+8, no daylight saving) */
+const ph=t=>new Date(+new Date(t)+8*3600e3);
+const dayKey=t=>{const d=ph(t);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
 const today=()=>dayKey(Date.now());
-const fdt=t=>{const d=new Date(t);return pad(d.getMonth()+1)+'/'+pad(d.getDate())+'/'+String(d.getFullYear()).slice(2)+' | '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const fdt=t=>{const d=ph(t);return pad(d.getUTCMonth()+1)+'/'+pad(d.getUTCDate())+'/'+String(d.getUTCFullYear()).slice(2)+' | '+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())};
 const ago=t=>{const s=(Date.now()-t)/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return fdt(t)};
 const hcol=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
 const ini=n=>{const w=String(n||'?').trim().split(/\s+/);return (/^\d+$/.test(w[1]||'')?w[0][0]+w[1]:w.slice(0,2).map(x=>x[0]).join('')).toUpperCase()};
@@ -446,7 +451,7 @@ function allKeys(list){
   if(V.group==='none')return ['all'];
   return [...base,...found.filter(k=>!base.includes(k))];
 }
-const glabel=k=>V.group==='none'?'All submissions':k===''?'Empty':V.group==='status'?k+((cfg.statuses.find(x=>x.code===k)||{}).label?' · '+cfg.statuses.find(x=>x.code===k).label:''):V.group==='day'?fdt(new Date(k+'T12:00')).split(' |')[0]:k;
+const glabel=k=>V.group==='none'?'All submissions':k===''?'Empty':V.group==='status'?k+((cfg.statuses.find(x=>x.code===k)||{}).label?' · '+cfg.statuses.find(x=>x.code===k).label:''):V.group==='day'?fdt(new Date(k+'T12:00:00+08:00')).split(' |')[0]:k;
 
 /* ---------- render ---------- */
 function render(){
@@ -496,7 +501,7 @@ function renderSubs(){
 <select id="bLead" aria-label="Set type of leads"><option value="">Set type of leads…</option>${cfg.leads.map(x=>`<option>${esc(x)}</option>`).join('')}</select>
 ${isAdmin()?`<button class="btn sm danger" data-a="bulkDel">${ico('trash')} Delete</button>`:''}<button class="btn sm" data-a="bulkClear">Clear</button></div>`:'';
   if(!loaded){$('#list').innerHTML='<div class="empty">Loading submissions…</div>';return}
-  if(!subs.length){$('#list').innerHTML=`<div class="empty"><p>No submissions yet.</p><button class="btn pri" data-a="new">${ico('plus')} Add the first lead</button> <button class="btn" data-a="import">Import CSV</button></div>`;return}
+  if(!subs.length){$('#list').innerHTML=`<div class="empty"><p>No submissions yet.</p><button class="btn pri" data-a="new">${ico('plus')} New submission</button> <button class="btn" data-a="import">Import old submissions</button></div>`;return}
   const dups=dupMap();
   if(V.view==='inbox'){renderInbox(list);return}
   const keys=allKeys(list).filter(k=>!V.gsel||V.gsel.has(k));
@@ -518,7 +523,7 @@ function renderInbox(list){
 }
 function detail(s){
   if(!s)return '';const cm=s.comments||[];const d=dupMap()[normMob(s.mobile)]||[];
-  return `<div class="dh">${av(agent(s))}<div><h2>#${esc(s.num)} · ${esc(s.first)} ${esc(s.last)}</h2><span class="hint">Submitted by ${esc(agent(s))} · ${esc(fdt(s.ts))}</span></div></div>
+  return `<div class="dh">${av(agent(s))}<div><h2>#${esc(s.num)} · ${esc(s.first)} ${esc(s.last)}</h2><span class="hint">Submitted by ${esc(agent(s))} · ${esc(fdt(s.ts))}</span>${s.callStart?`<span class="hint ccall">${ico('phone')} Call ${esc(ftime(s.callStart))} – ${esc(ftime(s.callEnd))} · <b>${esc(fdur(s.dur))}</b></span>`:''}</div></div>
 <form class="form" data-edit="${esc(s.id)}">${fields(s)}
 ${d.length>1?`<p class="warn full">This mobile number appears in ${d.length} submissions: ${d.filter(x=>x.id!==s.id).slice(0,4).map(x=>'#'+esc(x.num)+' ('+esc(agent(x))+')').join(', ')}</p>`:''}
 <div class="foot full">${isAdmin()?`<button type="button" class="btn danger" data-a="del" data-id="${esc(s.id)}">${ico('trash')} Delete</button>`:''}<button class="btn pri">Save changes</button></div></form>
@@ -534,15 +539,15 @@ function renderDrawer(){const s=subs.find(x=>x.id===V.open);if(!s){closeAll();re
 
 function bars(rows,colorFn){const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map(([k,v])=>`<div class="br"><span title="${esc(k)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(k)}</span><span class="tr"><i style="width:${v/mx*100}%;background:${colorFn(k)}"></i></span><em>${v.toLocaleString()}</em></div>`).join('')||'<p class="hint">No data in this range.</p>'}
 let range='7';
-function inRange(s){if(range==='all')return true;const days=+range;const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-(days-1));return s.ts>=start.getTime()}
+function inRange(s){if(range==='all')return true;const days=+range;return dayKey(s.ts)>=dayKey(Date.now()-(days-1)*864e5)}
 function renderSum(){
   const L=subs.filter(inRange);const cnt=(f)=>{const m={};for(const s of L){const k=f(s);m[k]=(m[k]||0)+1}return Object.entries(m).sort((a,b)=>b[1]-a[1])};
   const t=subs.filter(s=>dayKey(s.ts)===today()).length;
   const reached=L.filter(s=>s.status&&!['NA','BUSY','WN'].includes(s.status)).length;
-  const dl=[];const n=range==='all'||+range>14?14:+range;for(let i=n-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);dl.push(dayKey(d))}
+  const dl=[];const n=range==='all'||+range>14?14:+range;for(let i=n-1;i>=0;i--)dl.push(dayKey(Date.now()-i*864e5))
   const dc=dl.map(k=>subs.filter(s=>dayKey(s.ts)===k).length);const mx=Math.max(1,...dc);
   $('#vOther').innerHTML=`<div class="pane"><div class="ranges">${[['1','Today'],['7','7 days'],['30','30 days'],['all','All time']].map(([v,l])=>`<button class="btn sm ${range===v?'pri':''}" data-range="${v}">${l}</button>`).join('')}</div>
-<div class="kpis"><div class="kpi hot"><span>Submissions in range</span><strong>${L.length.toLocaleString()}</strong></div><div class="kpi"><span>Today</span><strong>${t.toLocaleString()}</strong></div><div class="kpi"><span>Reached rate</span><strong>${L.length?Math.round(reached/L.length*100):0}%</strong><span class="hint">excludes NA, BUSY, WN and blank</span></div><div class="kpi"><span>Active agents</span><strong>${new Set(L.map(agent)).size}</strong></div></div>
+<div class="kpis"><div class="kpi hot"><span>Submissions in range</span><strong>${L.length.toLocaleString()}</strong></div><div class="kpi"><span>Today</span><strong>${t.toLocaleString()}</strong></div><div class="kpi"><span>Reached rate</span><strong>${L.length?Math.round(reached/L.length*100):0}%</strong><span class="hint">excludes NA, BUSY, WN and blank</span></div><div class="kpi"><span>Active agents</span><strong>${new Set(L.map(agent)).size}</strong></div>${(()=>{const T=L.filter(s=>s.dur>0);const tot=T.reduce((a,s)=>a+s.dur,0);return `<div class="kpi"><span>Avg call duration</span><strong>${T.length?esc(fdur(tot/T.length)):'—'}</strong><span class="hint">from tap Call to Save result</span></div><div class="kpi"><span>Total call time</span><strong>${T.length?esc(fdur(tot)):'—'}</strong><span class="hint">${T.length} timed calls</span></div>`})()}</div>
 <div class="cols"><div class="box"><h3>By call status</h3>${bars(cnt(s=>s.status||'Blank'),k=>stc(k))}</div><div class="box"><h3>By type of leads</h3>${bars(cnt(s=>s.lead||'Empty'),()=>'linear-gradient(90deg,#ffb300,#ff6a1f 60%,#ef3b2d)')}</div>
 <div class="box"><h3>Submissions per day, last ${n} days</h3><div class="days">${dl.map((k,i)=>`<div><b>${dc[i]||''}</b><i style="height:${dc[i]/mx*100}%"></i><span>${k.slice(8)}</span></div>`).join('')}</div></div><div class="box"><h3>Top agents</h3>${bars(cnt(agent).slice(0,10),k=>hcol(k))}</div></div></div>`;
 }
@@ -569,7 +574,7 @@ function newForm(){modal(`<div class="mh"><h2>New submission</h2><button class="
 function readForm(f){const d=Object.fromEntries(new FormData(f));for(const k in d)d[k]=String(d[k]).trim();return d}
 function dupWarn(f,selfId){const k=normMob(f.mobile.value);const w=f.querySelector('#dupw');if(!w)return;const d=k.length>=7?subs.filter(s=>s.id!==selfId&&normMob(s.mobile)===k):[];const bad=k&&!/^9\d{9}$/.test(k);w.innerHTML=(d.length?`<p class="warn">Already submitted ${d.length}× — latest #${esc(d[0].num)} by ${esc(agent(d[0]))}, ${esc(fdt(d[0].ts))}, status ${esc(d[0].status||'blank')}.</p>`:'')+(bad?'<p class="warn">Check the number: expected 10 digits starting with 9.</p>':'')}
 const nextNum=()=>subs.reduce((m,s)=>Math.max(m,+s.num||0),1000)+1;
-async function create(d){const id=uid();let num=nextNum();if(WEB&&user&&user.nextNum){try{num=await user.nextNum()}catch(e){}}const o={num,first:d.first||'',last:d.last||'',mobile:normMob(d.mobile)||d.mobile||'',status:d.status||'',lead:d.lead||'',notes:d.notes||'',ts:d.ts||Date.now(),by:me.id,comments:[]};if(d.agent)o.agent=d.agent;const sf=d.staff||V.me;if(sf)o.staff=sf;await store.set(id,o);return o}
+async function create(d){const id=uid();let num=nextNum();if(WEB&&user&&user.nextNum){try{num=await user.nextNum()}catch(e){}}const o={num,first:d.first||'',last:d.last||'',mobile:normMob(d.mobile)||d.mobile||'',status:d.status||'',lead:d.lead||'',notes:d.notes||'',ts:d.ts||Date.now(),by:me.id,comments:[]};if(d.agent)o.agent=d.agent;if(d.callStart){o.callStart=d.callStart;o.callEnd=d.callEnd;o.dur=d.dur}const sf=d.staff||V.me;if(sf)o.staff=sf;await store.set(id,o);return o}
 
 function editForm(){
   let st=cfg.statuses.map(x=>({...x})),ld=[...cfg.leads],sf=cfg.staff.map(x=>({...x}));
@@ -595,7 +600,7 @@ ${isAdmin()?'':'<p class="warn">Only editors of this app can change the form opt
     $('#saveCfg').onclick=()=>{const c={statuses:st.filter(x=>x.code).map(x=>({code:x.code,label:x.label.trim(),color:x.color})),leads:[...new Set(ld.map(x=>x.trim()).filter(Boolean))],staff:sf.filter(x=>x.name.trim()).map(x=>{const o={id:x.id,name:x.name.trim()};if(x.uid)o.uid=x.uid;if(x.mgr)o.mgr=true;return o})};store.cfg(c).then(()=>{store.log('updated the form options');toast('Form options saved')},fail);closeAll()};
   };draw();
 }
-function csvRows(list){const h=['#','Agent','First name','Last name','Date submitted','Call status','Mobile number','Type of leads','Additional info','Comments'];const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return [h,...list.map(s=>[s.num,agent(s),s.first,s.last,fdt(s.ts),s.status,s.mobile,s.lead,s.notes,(s.comments||[]).length])].map(r=>r.map(q).join(',')).join('\n')}
+function csvRows(list){const h=['#','Agent','First name','Last name','Date submitted (PH time)','Call status','Mobile number','Type of leads','Additional info','Comments','Call start (PH time)','Call end (PH time)','Duration','Duration (seconds)'];const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return [h,...list.map(s=>[s.num,agent(s),s.first,s.last,fdt(s.ts),s.status,s.mobile,s.lead,s.notes,(s.comments||[]).length,s.callStart?dayKey(s.callStart)+' '+ftime(s.callStart):'',s.callEnd?ftime(s.callEnd):'',fdur(s.dur),s.dur?Math.round(s.dur/1000):''])].map(r=>r.map(q).join(',')).join('\n')}
 async function exportCsv(){const list=filtered();const data=csvRows(list);const fn='buenas-submissions-'+(V.date||today())+'.csv';
   try{const dl=await window.claude?.use?.('downloads');if(dl){await dl.save({filename:fn,data});toast('Exported '+list.length+' submissions');return}}catch(e){}
   try{await navigator.clipboard.writeText(data);toast('CSV copied to clipboard ('+list.length+' rows)')}catch(e){toast('Export is not available here')}}
@@ -644,7 +649,8 @@ document.addEventListener('click',e=>{
   else if(act==='memenu'){pop(a,`<h5>${esc(names[me.id]||'You')}${V.me?' · '+esc(staffName(V.me)):''}</h5><button class="mi" data-m="out">${ico('x')} Log out</button>`,m=>{if(m==='out')logout()})}
   else if(act==='railmore'){pop(a,`${RAIL?'':`<button class="mi" data-m="users">${ico('users')} Users</button>`}<button class="mi" data-m="sum">${ico('chart')} Summary</button><button class="mi" data-m="act">${ico('act')} Activity</button>`,m=>{V.tab=m;V.sel.clear();render()})}
   else if(act==='toportal'){e.preventDefault();location.hash=''}
-  else if(act==='dial'){const id=t.closest('[data-lid]').dataset.lid;setTimeout(()=>sheet(id),700)}
+  else if(act==='dial'){const id=t.closest('[data-lid]').dataset.lid;markStart(id,true);setTimeout(()=>sheet(id),700)}
+  else if(act==='redial'){markStart(a.dataset.id,true)}
   else if(act==='result')sheet(t.closest('[data-lid]').dataset.lid);
   else if(act==='thm')setTheme(document.documentElement.classList.contains('light')?'dark':'light');
   else if(act==='more'){V.dn+=40;render()}
@@ -703,7 +709,7 @@ $('#bFold').onclick=()=>{const ks=[...document.querySelectorAll('.grp')].map(g=>
 $('#bGsel').onclick=e=>{const keys=allKeys(subs);const sel=V.gsel||new Set(keys);pop(e.currentTarget,`<label><input type="checkbox" data-all ${V.gsel?'':'checked'}> All</label>`+keys.map(k=>`<label><input type="checkbox" value="${esc(k)}" ${sel.has(k)?'checked':''}> ${esc(glabel(k))}</label>`).join(''),inp=>{if(!inp||!inp.matches)return;if(inp.hasAttribute('data-all')){V.gsel=null;$('#pop').querySelectorAll('input').forEach(x=>x.checked=true)}else{const s=V.gsel||new Set(keys);inp.checked?s.add(inp.value):s.delete(inp.value);V.gsel=s.size===keys.length?null:s;$('#pop').querySelector('[data-all]').checked=!V.gsel}render()})};
 $('#bFilter').onclick=e=>{const codes=['',...cfg.statuses.map(x=>x.code)];const sel=V.stF||new Set(codes);pop(e.currentTarget,`<h5>Call status</h5>`+codes.map(c=>`<label><input type="checkbox" value="${esc(c)}" ${sel.has(c)?'checked':''}> ${c?`<span class="chip" style="background:${stc(c)}">${esc(c)}</span>`:'Blank'}</label>`).join('')+`<h5>Agent</h5><label><input type="checkbox" data-mine ${V.mine?'checked':''}> Only my submissions</label><button class="mi" data-m="reset">Reset filters</button>`,inp=>{if(inp==='reset'){V.stF=null;V.mine=false;render();return}if(!inp||!inp.matches)return;if(inp.hasAttribute('data-mine'))V.mine=inp.checked;else{const s=V.stF||new Set(codes);inp.checked?s.add(inp.value):s.delete(inp.value);V.stF=s.size===codes.length?null:s}V.pages={};render()})};
 $('#bNew').onclick=newForm;$('#bEdit').onclick=editForm;$('#bExport').onclick=exportCsv;
-$('#bMore').onclick=e=>pop(e.currentTarget,(isAdmin()?`<button class="mi" data-m="imp">${ico('plus')} Import leads from CSV</button>`:'')+`<button class="mi" data-m="exp">${ico('export')} Export filtered as CSV</button>`+(isAdmin()?`<button class="mi" data-m="opt">${ico('gear')} Form options</button>`:''),m=>{if(m==='imp')$('#file').click();else if(m==='exp')exportCsv();else if(m==='opt')editForm()});
+$('#bMore').onclick=e=>pop(e.currentTarget,(isAdmin()?`<button class="mi" data-m="imp">${ico('plus')} Import old submissions (CSV)</button>`:'')+`<button class="mi" data-m="exp">${ico('export')} Export filtered as CSV</button>`+'',m=>{if(m==='imp')$('#file').click();else if(m==='exp')exportCsv();else if(m==='opt')editForm()});
 
 /* ---------- numbers & allotment ---------- */
 function setMe(id){V.me=id||'';V.peek=null;V.npage=1;try{localStorage.setItem('buenas-me',V.me)}catch(e){}if(V.me&&V.tab==='subs'&&!subs.length)V.tab='nums';render()}
@@ -743,7 +749,8 @@ ${!all.length?'<div class="empty">No numbers allotted yet. The admin adds them i
 }
 function logCall(id){const l=leads.find(x=>x.id===id);if(!l)return;const d=V.draft[id]||{};if(!d.st){toast('Choose a call status first');return}
   const notes=(d.notes||'').trim()||l.notes||'';delete V.draft[id];
-  store.lupd(id,{status:d.st,calls:(l.calls||0)+1,lastCall:Date.now(),notes}).then(()=>create({first:l.first,last:l.last,mobile:l.mobile,status:d.st,lead:l.lead,notes,staff:l.staff})).then(o=>{store.log('called '+l.mobile+' → '+d.st+' (#'+o.num+')',o.num);toast('Call saved as submission #'+o.num)},fail)}
+  const cEnd=Date.now(),cStart=takeStart(id),dur=cStart?cEnd-cStart:0;
+  store.lupd(id,{status:d.st,calls:(l.calls||0)+1,lastCall:cEnd,notes,lastDur:dur,totDur:(l.totDur||0)+dur}).then(()=>create({first:l.first,last:l.last,mobile:l.mobile,status:d.st,lead:l.lead,notes,staff:l.staff,...(cStart?{callStart:cStart,callEnd:cEnd,dur}:{})})).then(o=>{store.log('called '+l.mobile+' → '+d.st+' (#'+o.num+')',o.num);toast('Call saved as submission #'+o.num+(o.dur?' · '+fdur(o.dur):''))},fail)}
 function renderAlloc(){
   const rows=cfg.staff.map(x=>{const a=leads.filter(l=>l.staff===x.id);const c=a.filter(l=>l.calls>0);return {x,n:a.length,c:c.length,tc:c.filter(l=>dayKey(l.lastCall)===today()).length,last:c.reduce((m,l)=>Math.max(m,l.lastCall||0),0)}});
   const orph=leads.filter(l=>!staffName(l.staff)).length;const tot=rows.reduce((a,r)=>a+r.n,0),totc=rows.reduce((a,r)=>a+r.c,0);
@@ -849,16 +856,26 @@ function renderDial(){
 ${V.peek?`<div class="banner" style="margin:0 0 12px">Viewing ${esc(staffName(sid))}'s list.</div>`:''}
 <div class="dstat"><div class="row">${av(staffName(sid))}<h2>${esc(staffName(sid))}</h2><strong class="big">${called}/${all.length}</strong></div><div class="prog"><i style="width:${pct}%"></i></div><span class="hint" style="font-size:13.5px">${all.length-called} to call · ${tc} called today</span></div>
 <div class="dfil"><div class="seg">${[['todo','To call',all.length-called],['done','Called',called],['all','All',all.length]].map(([k,l,c])=>`<button data-df="${k}" class="${V.df===k?'on':''}">${l} ${c}</button>`).join('')}</div>${ltSel(all,"dlt")}<label class="fld" style="flex:1 1 100%"><svg class="i"><use href="#i-search"/></svg><input id="dq" value="${esc(V.dq)}" placeholder="Search number or name" aria-label="Search" style="width:100%"></label></div>
-${!all.length?'<div class="empty">No numbers allotted to you yet.</div>'+(local?pasteBox():''):!L.length?`<div class="empty">${V.df==='todo'&&!q?'All numbers called. Nice work!':'Nothing matches.'}</div>`:shown.map((l,i)=>{const nm=((l.first||'')+' '+(l.last||'')).trim();return `<div class="dc ${i===0&&V.df==='todo'&&!q?'next':''}" data-lid="${esc(l.id)}">${i===0&&V.df==='todo'&&!q?'<span class="tag">NEXT UP</span>':''}<a class="dnum" href="${esc(telOf(l.mobile))}" data-a="dial">${esc(fmtM(l.mobile))}</a><a class="callbtn" href="${esc(telOf(l.mobile))}" data-a="dial" aria-label="Call ${esc(fmtM(l.mobile))}">${ico('phone')}</a><span class="dmeta">${esc(nm||'No name')}${l.lead?' · '+esc(l.lead):''}${l.status?` · <span class="chip" style="background:${stc(l.status)}">${esc(l.status)}</span> ${esc(ago(l.lastCall))}${l.calls>1?' · '+l.calls+' calls':''}`:''}</span><div class="dacts"><button data-a="copy">${ico('copy')} Copy</button><button data-a="result">${ico('pen')} Log result</button></div></div>`}).join('')}
+${!all.length?'<div class="empty">No numbers allotted to you yet.</div>'+(local?pasteBox():''):!L.length?`<div class="empty">${V.df==='todo'&&!q?'All numbers called. Nice work!':'Nothing matches.'}</div>`:shown.map((l,i)=>{const nm=((l.first||'')+' '+(l.last||'')).trim();return `<div class="dc ${i===0&&V.df==='todo'&&!q?'next':''}" data-lid="${esc(l.id)}">${i===0&&V.df==='todo'&&!q?'<span class="tag">NEXT UP</span>':''}<a class="dnum" href="${esc(telOf(l.mobile))}" data-a="dial">${esc(fmtM(l.mobile))}</a><a class="callbtn" href="${esc(telOf(l.mobile))}" data-a="dial" aria-label="Call ${esc(fmtM(l.mobile))}">${ico('phone')}</a><span class="dmeta">${esc(nm||'No name')}${l.lead?' · '+esc(l.lead):''}</span><span class="dcount ${l.calls>0?'':'zero'}">${l.calls>0?`<b class="cnum">${ico('phone')} Called ${l.calls}×</b>${l.status?` · last <span class="chip" style="background:${stc(l.status)}">${esc(l.status)}</span>`:''}${l.lastDur?` · <b class="cdur">⏱ ${esc(fdur(l.lastDur))}</b>`:''}${l.totDur&&l.calls>1?` <span class="ctot">(total ${esc(fdur(l.totDur))})</span>`:''}`:'Not called yet'}</span><div class="dacts"><button data-a="copy">${ico('copy')} Copy</button><button data-a="result">${ico('pen')} Log result</button></div></div>`}).join('')}
 ${L.length>V.dn?`<button class="btn" style="width:100%;justify-content:center" data-a="more">Show more (${L.length-V.dn} left)</button>`:''}
 <p class="hint" style="text-align:center;font-size:12.5px;margin-top:18px">Tap a number to call it with your phone. If your phone does not open the dialer, tap Copy and paste it into your Phone app.</p></div>`;
 }
+function callLog(l){const L=subs.filter(s=>normMob(s.mobile)===l.mobile).sort((a,b)=>(b.callStart||b.ts)-(a.callStart||a.ts)).slice(0,8);if(!L.length)return '';
+  return `<div class="clog"><b>Call log</b>${L.map(s=>`<div class="clr"><span>${esc(fdt(s.callStart||s.ts))}</span>${s.status?`<span class="chip" style="background:${stc(s.status)}">${esc(s.status)}</span>`:'<span></span>'}<span class="cd">${s.dur?'⏱ '+esc(fdur(s.dur)):'<i>no timer</i>'}</span></div>`).join('')}</div>`}
+const CSK='buenas-callstart';
+function cStarts(){try{return JSON.parse(localStorage.getItem(CSK)||'{}')}catch(e){return {}}}
+function markStart(id,keep){const m=cStarts();if(keep&&m[id]&&Date.now()-m[id]<3*3600e3)return;m[id]=Date.now();for(const k in m)if(Date.now()-m[k]>6*3600e3)delete m[k];try{localStorage.setItem(CSK,JSON.stringify(m))}catch(e){}}
+function takeStart(id){const m=cStarts();const t=m[id];delete m[id];try{localStorage.setItem(CSK,JSON.stringify(m))}catch(e){}return t&&Date.now()-t<3*3600e3?t:0}
+function fdur(ms){if(!(ms>0))return '';const s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+'h ':'')+(h||m?m+'m ':'')+x+'s'}
+const ftime=t=>{if(!t)return '';const d=ph(t),h=d.getUTCHours();return ((h%12)||12)+':'+pad(d.getUTCMinutes())+':'+pad(d.getUTCSeconds())+' '+(h<12?'AM':'PM')};
+let ctTimer=null;
 function sheet(id){const l=leads.find(x=>x.id===id);if(!l)return;if($('#modal').classList.contains('on')&&$('#modal').dataset.lid===id)return;const nm=((l.first||'')+' '+(l.last||'')).trim();
-  modal(`<div class="mh"><div style="flex:1"><div class="sheetnum">${esc(fmtM(l.mobile))}</div><span class="hint" style="font-size:14px">${esc(nm||'No name')}${l.lead?' · '+esc(l.lead):''}</span></div><button class="x" data-a="close" aria-label="Close">${ico('x')}</button></div>
-<strong>How did the call go?</strong><div class="sgrid">${cfg.statuses.map(x=>`<button class="sbtn" style="color:${esc(x.color)}" data-a="pick" data-st="${esc(x.code)}">${esc(x.code)}${x.label?'<small>'+esc(x.label)+'</small>':''}</button>`).join('')}</div>
+  modal(`<div class="mh"><div style="flex:1"><div class="sheetnum">${esc(fmtM(l.mobile))}</div><span class="hint" style="font-size:14px">${esc(nm||'No name')}${l.lead?' · '+esc(l.lead):''}</span><span class="dcount ${l.calls>0?'':'zero'}" style="margin-top:6px">${l.calls>0?`<b class="cnum">${ico('phone')} Called ${l.calls}× before</b>${l.status?` · last <span class="chip" style="background:${stc(l.status)}">${esc(l.status)}</span>`:''}`:'First call to this number'}</span>${callLog(l)}</div><button class="x" data-a="close" aria-label="Close">${ico('x')}</button></div>
+<p class="ctime" id="ctime"></p><strong>How did the call go?</strong><div class="sgrid">${cfg.statuses.map(x=>`<button class="sbtn" style="color:${esc(x.color)}" data-a="pick" data-st="${esc(x.code)}">${esc(x.code)}${x.label?'<small>'+esc(x.label)+'</small>':''}</button>`).join('')}</div>
 <div class="form" style="grid-template-columns:minmax(0,1fr)"><label>Additional info<textarea id="snotes" placeholder="${esc(l.notes||'Notes (optional)')}"></textarea></label></div>
-<div class="foot"><a class="btn" href="${esc(telOf(l.mobile))}" style="text-decoration:none">${ico('phone')} Call again</a><button class="btn pri" data-a="savecall" data-id="${esc(l.id)}">Save result</button></div>`);
-  $('#modal').classList.add('sheet');$('#modal').dataset.lid=id;$('#modal').dataset.st='';document.activeElement&&document.activeElement.blur()}
+<div class="foot"><a class="btn" href="${esc(telOf(l.mobile))}" data-a="redial" data-id="${esc(l.id)}" style="text-decoration:none">${ico('phone')} Call again</a><button class="btn pri" data-a="savecall" data-id="${esc(l.id)}">Save result</button></div>`);
+  $('#modal').classList.add('sheet');$('#modal').dataset.lid=id;$('#modal').dataset.st='';document.activeElement&&document.activeElement.blur();
+  clearInterval(ctTimer);const upd=()=>{const e=$('#ctime');if(!e||$('#modal').dataset.lid!==id){clearInterval(ctTimer);return}const t=cStarts()[id];e.innerHTML=t?`${ico('phone')} Call started ${esc(ftime(t))} · <b>${esc(fdur(Date.now()-t)||'0s')}</b>`:'';e.hidden=!t};upd();ctTimer=setInterval(upd,1000)}
 window.addEventListener('hashchange',async()=>{if(local&&location.hash.startsWith('#dialer/'))await importLink();render()});
 
 /* ---------- theme ---------- */

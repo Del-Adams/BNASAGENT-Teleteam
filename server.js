@@ -100,7 +100,8 @@ function roleOf(req) {
 }
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const tries = new Map(); // simple brute-force brake per IP
-function slow(ip) { const t = tries.get(ip) || { n: 0, at: 0 }; if (Date.now() - t.at > 15 * 60e3) { t.n = 0; } t.n++; t.at = Date.now(); tries.set(ip, t); return t.n > 20; }
+function blocked(k) { const t = tries.get(k); if (!t) return false; if (Date.now() - t.at > 10 * 60e3) { tries.delete(k); return false; } return t.n >= 10; }
+function failed(k) { const t = tries.get(k) || { n: 0, at: 0 }; t.n++; t.at = Date.now(); tries.set(k, t); }
 
 /* ---------- write rules ---------- */
 async function apply(role, op) {
@@ -144,17 +145,19 @@ async function api(req, res, url) {
   }
   if (url.pathname === '/api/login' && req.method === 'POST') {
     const b = await body(req);
-    if (slow(ip)) return send(res, 429, { error: 'Too many tries. Wait 15 minutes.' });
+    const key = ip + '|' + (b.role === 'admin' ? 'admin' : String(b.staff || ''));
+    if (blocked(key)) return send(res, 429, { error: 'Too many wrong tries. Wait 10 minutes and try again.' });
     if (b.role === 'admin') {
       if (!ADMIN_PASSWORD) return send(res, 400, { error: 'Set ADMIN_PASSWORD in Railway Variables first.' });
-      if (!same(b.password || '', ADMIN_PASSWORD)) return send(res, 401, { error: 'Wrong password.' });
-      tries.delete(ip); return send(res, 200, { token: sign('admin') });
+      if (!same(b.password || '', ADMIN_PASSWORD)) { failed(key); return send(res, 401, { error: 'Wrong password.' }); }
+      tries.delete(key); return send(res, 200, { token: sign('admin') });
     }
     const sid = String(b.staff || '');
     const p = await db.get('pins', sid);
     if (!p || !p.pin) return send(res, 401, { error: 'Your PIN is not set yet. Ask your admin.' });
-    if (!same(String(b.pin || ''), p.pin)) return send(res, 401, { error: 'Wrong PIN.' });
-    tries.delete(ip); return send(res, 200, { token: sign('staff:' + sid + ':' + (p.t || 0)) });
+    const pin = String(b.pin || '').normalize('NFKC').replace(/\D/g, '');
+    if (!same(pin, String(p.pin))) { failed(key); return send(res, 401, { error: 'Wrong PIN for this name. Check the name and the PIN.' }); }
+    tries.delete(key); return send(res, 200, { token: sign('staff:' + sid + ':' + (p.t || 0)) });
   }
   const role = roleOf(req);
   if (!role) return send(res, 401, { error: 'Please sign in again.' });

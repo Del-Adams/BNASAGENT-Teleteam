@@ -27,8 +27,8 @@
     fetch('/api/staff').then(function(r){return r.json()}).then(function(j){
       var opts=(j.staff||[]).map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+(x.ready?'':' (no PIN yet)')+'</option>'}).join('');
       var last=localStorage.getItem('buenas-last')||'';
-      show(head('Sign in')+(opts?'<form id="fIn"><label>Your name<select name="staff">'+opts+'</select></label><label>PIN <span class="hint">From your admin</span><input class="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" required></label><p class="err"></p><button class="btn pri" style="margin-top:0">Sign in</button></form>':'<p class="warn">No staff yet. The admin signs in first and sets up the staff list.</p>')+'<div style="margin-top:12px"><button class="lnk" id="toAdm">I am the admin</button></div>');
-      var f=box.querySelector('#fIn');if(f){if(last)f.staff.value=last;f.onsubmit=function(e){e.preventDefault();localStorage.setItem('buenas-last',f.staff.value);login({role:'agent',staff:f.staff.value,pin:f.pin.value.trim()})}}
+      show(head('Sign in')+(opts?'<form id="fIn"><label>Your name<select name="staff">'+opts+'</select></label><label>PIN <span class="hint">From your admin</span><input class="pin" name="pin" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="8" placeholder="••••" required></label><p class="err"></p><button class="btn pri" style="margin-top:0">Sign in</button></form>':'<p class="warn">No staff yet. The admin signs in first and sets up the staff list.</p>')+'<div style="margin-top:12px"><button class="lnk" id="toAdm">I am the admin</button></div>');
+      var f=box.querySelector('#fIn');if(f){if(last)f.staff.value=last;f.onsubmit=function(e){e.preventDefault();localStorage.setItem('buenas-last',f.staff.value);login({role:'agent',staff:f.staff.value,pin:f.pin.value.replace(/\D/g,'')})}}
       box.querySelector('#toAdm').onclick=adminView;
     }).catch(function(){show(head('Sign in')+'<p class="warn">Cannot reach the server. Check your internet and reload.</p>')});
   }
