@@ -33,7 +33,7 @@ h1,h2,h3,.kpi strong{font-family:Archivo,Inter,sans-serif}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [hidden]{display:none!important}
 .app{display:grid;grid-template-columns:72px minmax(0,1fr);height:100%}
-.rail{background:var(--rail);border-right:1px solid var(--line);color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0}
+.ver{margin-top:auto;font-size:11px;opacity:.55;padding:10px 4px;text-align:center}.rail{background:var(--rail);border-right:1px solid var(--line);color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0}
 .logo{width:46px;height:46px;display:grid;place-items:center;margin-bottom:14px}.logo svg{width:40px;height:27px}
 .brand{display:flex;align-items:center;gap:10px;flex:none}.brand svg{width:48px;height:32px;flex:none}
 .wm{display:flex;flex-direction:column;line-height:1}
@@ -109,7 +109,7 @@ td.num{font-variant-numeric:tabular-nums;color:var(--mut)}
 .acts button:hover{background:var(--soft);color:var(--redd)}
 .acts b{position:absolute;top:2px;right:0;background:var(--grad);color:#1a0d05;font-size:10px;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;padding:0 3px}
 .cell,.st{height:38px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:0 10px;font-size:15px}
-.cell{width:140px}.cell.w{width:200px}textarea.cell.note{width:280px;height:auto;min-height:38px;padding:8px 10px;line-height:1.35;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere;display:block;font-family:inherit;color:inherit}.ntxt{min-width:200px;max-width:320px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35}
+.cell{width:140px}.cell.w{width:200px}.ntxt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;width:260px;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}.numlink{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}.numlink:hover{color:var(--red,#ff6a1f);text-decoration-color:currentColor}.ntxt:hover{color:var(--red,#ff6a1f)}.nadd{color:var(--mut);font-size:13px}
 .st{width:110px;font-weight:600}
 .dup{margin-left:6px;font-size:11px;font-weight:700;color:var(--goldk);background:var(--goldt);border-radius:6px;padding:2px 6px}
 .none{padding:0 16px 16px;color:var(--mut)}
@@ -255,7 +255,7 @@ td.num{font-variant-numeric:tabular-nums;color:var(--mut)}
 .sheetnum{font:800 28px/1.1 Archivo,sans-serif;letter-spacing:.02em}
 @media(max-width:600px){.modal.sheet{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;border-radius:22px 22px 0 0;max-height:92%}}
 @media(max-width:760px){.app{grid-template-rows:minmax(0,1fr) calc(66px + env(safe-area-inset-bottom,0px))}
-.rail{justify-content:flex-start;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));overflow-x:auto;scrollbar-width:none;border-right:0;border-top:1px solid var(--line);align-items:stretch}
+.ver{display:none}.rail{justify-content:flex-start;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));overflow-x:auto;scrollbar-width:none;border-right:0;border-top:1px solid var(--line);align-items:stretch}
 .rail::-webkit-scrollbar{display:none}
 .rail button{flex:1 0 62px;width:auto;height:58px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 4px}
 .rail button.on{background:none;color:var(--redd)}
@@ -314,6 +314,7 @@ td.num{font-variant-numeric:tabular-nums;color:var(--mut)}
     <button data-tab="sum" title="Summary" aria-label="Summary"><svg class="i"><use href="#i-chart"/></svg><span class="rl">Summary</span></button>
     <button data-tab="act" title="Activity" aria-label="Activity"><svg class="i"><use href="#i-act"/></svg><span class="rl">Activity</span></button>
     <button data-a="railmore" class="rmore" aria-label="More pages"><svg class="i"><use href="#i-dots"/></svg><span class="rl">More</span></button>
+    <span class="ver">Version 7 · Dec 6</span>
   </nav>
   <div class="main">
     <header class="top">
@@ -478,7 +479,7 @@ function row(s,dups){
   const d=dups[normMob(s.mobile)];const isDup=d&&d.length>1;const c=(s.comments||[]).length;
   return `<tr data-id="${esc(s.id)}" class="${V.sel.has(s.id)?'sel':''}">
 <td>${RO()?'':`<input type="checkbox" class="pick" ${V.sel.has(s.id)?'checked':''} aria-label="Select #${esc(s.num)}" style="width:18px;height:18px;accent-color:#ff6a1f">`}</td>
-<td class="num">${esc(s.num)}</td>
+<td class="num"><button class="numlink" data-a="open" aria-label="Open submission #${esc(s.num)}">${esc(s.num)}</button></td>
 <td><button class="who" data-a="open">${av(agent(s))}<span>${esc(agent(s))}</span></button></td>
 <td><div class="acts">${RO()?`<button data-a="open" aria-label="View submission">${ico('doc')}</button>`:`<button data-a="menu" aria-label="More">${ico('dots')}</button><button data-a="open" aria-label="View submission">${ico('doc')}</button><button data-a="cmt" aria-label="Comments">${ico('cmt')}${c?`<b>${c}</b>`:''}</button>`}</div></td>
 <td>${esc(uname(s))}</td><td>${esc(fdt(s.ts))}</td>
@@ -486,7 +487,7 @@ function row(s,dups){
 <td style="white-space:nowrap">${s.callStart?esc(ftime(s.callStart))+' – '+esc(ftime(s.callEnd)):'<span class="hint">—</span>'}</td><td style="white-space:nowrap">${s.dur?'<b>⏱ '+esc(fdur(s.dur))+'</b>':'<span class="hint">no timer</span>'}</td>
 <td>${RO()?esc(s.mobile):`<input class="cell" data-f="mobile" value="${esc(s.mobile)}" inputmode="tel" aria-label="Mobile number">`}${isDup?`<span class="dup" title="This number appears ${d.length} times">DUP ×${d.length}</span>`:''}</td>
 <td>${RO()?esc(s.lead||'—'):`<select class="st" data-f="lead" style="width:170px;font-weight:500" aria-label="Type of leads">${leadOpts(s.lead)}</select>`}</td>
-<td class="ntd">${RO()?`<div class="ntxt">${esc(s.notes||'')}</div>`:`<textarea class="cell w note" data-f="notes" rows="${Math.min(6,Math.max(1,Math.ceil((s.notes||'').length/30)))}" aria-label="Additional info">${esc(s.notes||'')}</textarea>`}</td></tr>`;
+<td class="ntd">${s.notes?`<button class="ntxt" data-a="open" title="${esc(s.notes)}">${esc(s.notes)}</button>`:(RO()?'':`<button class="ntxt nadd" data-a="open">+ Add info</button>`)}</td></tr>`;
 }
 function renderSubs(){
   $('#mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===V.view));
@@ -861,7 +862,7 @@ ${V.peek?`<div class="banner" style="margin:0 0 12px">Viewing ${esc(staffName(si
 <div class="dfil"><div class="seg">${[['todo','To call',all.length-called],['done','Called',called],['all','All',all.length]].map(([k,l,c])=>`<button data-df="${k}" class="${V.df===k?'on':''}">${l} ${c}</button>`).join('')}</div>${ltSel(all,"dlt")}<label class="fld" style="flex:1 1 100%"><svg class="i"><use href="#i-search"/></svg><input id="dq" value="${esc(V.dq)}" placeholder="Search number or name" aria-label="Search" style="width:100%"></label></div>
 ${!all.length?'<div class="empty">No numbers allotted to you yet.</div>'+(local?pasteBox():''):!L.length?`<div class="empty">${V.df==='todo'&&!q?'All numbers called. Nice work!':'Nothing matches.'}</div>`:shown.map((l,i)=>{const nm=((l.first||'')+' '+(l.last||'')).trim();return `<div class="dc ${i===0&&V.df==='todo'&&!q?'next':''}" data-lid="${esc(l.id)}">${i===0&&V.df==='todo'&&!q?'<span class="tag">NEXT UP</span>':''}<a class="dnum" href="${esc(telOf(l.mobile))}" data-a="dial">${esc(fmtM(l.mobile))}</a><a class="callbtn" href="${esc(telOf(l.mobile))}" data-a="dial" aria-label="Call ${esc(fmtM(l.mobile))}">${ico('phone')}</a><span class="dmeta">${esc(nm||'No name')}${l.lead?' · '+esc(l.lead):''}</span><span class="dcount ${l.calls>0?'':'zero'}">${l.calls>0?`<b class="cnum">${ico('phone')} Called ${l.calls}×</b>${l.status?` · last <span class="chip" style="background:${stc(l.status)}">${esc(l.status)}</span>`:''}${l.lastDur?` · <b class="cdur">⏱ ${esc(fdur(l.lastDur))}</b>`:' · <span class="ctot">⏱ no timer (old call)</span>'}${l.totDur&&l.calls>1?` <span class="ctot">(total ${esc(fdur(l.totDur))})</span>`:''}`:'Not called yet'}</span><div class="dacts"><button data-a="copy">${ico('copy')} Copy</button><button data-a="result">${ico('pen')} Log result</button></div></div>`}).join('')}
 ${L.length>V.dn?`<button class="btn" style="width:100%;justify-content:center" data-a="more">Show more (${L.length-V.dn} left)</button>`:''}
-<p class="hint" style="text-align:center;font-size:12.5px;margin-top:18px">Tap a number to call it with your phone. If your phone does not open the dialer, tap Copy and paste it into your Phone app.</p></div>`;
+<p class="hint" style="text-align:center;font-size:12.5px;margin-top:18px">Tap a number to call it with your phone. If your phone does not open the dialer, tap Copy and paste it into your Phone app.<br><span style="opacity:.6">Version 7 · Dec 6</span></p></div>`;
 }
 function callLog(l){const L=subs.filter(s=>normMob(s.mobile)===l.mobile).sort((a,b)=>(b.callStart||b.ts)-(a.callStart||a.ts)).slice(0,8);if(!L.length)return '';
   return `<div class="clog"><b>Call log</b>${L.map(s=>`<div class="clr"><span>${esc(fdt(s.callStart||s.ts))}</span>${s.status?`<span class="chip" style="background:${stc(s.status)}">${esc(s.status)}</span>`:'<span></span>'}<span class="cd">${s.dur?'⏱ '+esc(fdur(s.dur)):'<i>no timer</i>'}</span></div>`).join('')}</div>`}
