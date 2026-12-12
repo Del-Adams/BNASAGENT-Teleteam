@@ -6,6 +6,8 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
+const PAGE = 20000; // rows per sync page
 
 const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
@@ -50,7 +52,7 @@ if (process.env.DATABASE_URL) {
         a.push(role.staff, role.id);
         q += ` AND col<>'pins' AND (col='config' OR ((col='leads' OR col='subs') AND (staff=$2 OR prev_staff=$2)) OR ((col='subs' OR col='activity') AND by_=$3))`;
       }
-      q += ' ORDER BY u LIMIT 5000';
+      q += ' ORDER BY u LIMIT ' + PAGE;
       const r = await pool.query(q, a);
       return r.rows.map(x => ({ col: x.col, id: x.id, data: x.data, u: Number(x.u) }));
     },
@@ -79,7 +81,7 @@ if (process.env.DATABASE_URL) {
       return Object.values(S.docs).filter(o => o.u > u && (role.admin || (o.col !== 'pins' && (o.col === 'config' ||
         ((o.col === 'leads' || o.col === 'subs') && (o.staff === role.staff || o.prev_staff === role.staff)) ||
         ((o.col === 'subs' || o.col === 'activity') && o.by_ === role.id)))))
-        .sort((a, b) => a.u - b.u).slice(0, 5000).map(o => ({ col: o.col, id: o.id, data: o.data, u: o.u }));
+        .sort((a, b) => a.u - b.u).slice(0, PAGE).map(o => ({ col: o.col, id: o.id, data: o.data, u: o.u }));
     },
     async nextNum() { S.num = (S.num || NUM_BASE) + 1; save(); return S.num; }
   };
@@ -131,7 +133,12 @@ async function apply(role, op) {
 
 /* ---------- http ---------- */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json' };
-function send(res, code, obj) { const b = JSON.stringify(obj); res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(b); }
+function gz(res, buf) { // compress big responses for browsers that accept gzip
+  const ae = (res.req && res.req.headers['accept-encoding']) || '';
+  if (buf.length < 1024 || !/\bgzip\b/.test(ae)) return { buf, h: {} };
+  return { buf: zlib.gzipSync(buf, { level: 6 }), h: { 'content-encoding': 'gzip', vary: 'Accept-Encoding' } };
+}
+function send(res, code, obj) { const z = gz(res, Buffer.from(JSON.stringify(obj))); res.writeHead(code, Object.assign({ 'content-type': 'application/json', 'cache-control': 'no-store' }, z.h)); res.end(z.buf); }
 function body(req) {
   return new Promise((ok, bad) => { let n = 0; const a = []; req.on('data', c => { n += c.length; if (n > 5e6) { bad(413); req.destroy(); } else a.push(c); }); req.on('end', () => { try { ok(a.length ? JSON.parse(Buffer.concat(a)) : {}); } catch (e) { bad(400); } }); });
 }
@@ -165,7 +172,7 @@ async function api(req, res, url) {
   if (!role.admin) { const p = await db.get('pins', role.staff); if (!p || String(p.t || 0) !== role.v) return send(res, 401, { error: 'Your PIN was changed. Sign in again.' }); }
   if (url.pathname === '/api/sync' && req.method === 'GET') {
     const rows = await db.since(Number(url.searchParams.get('since')) || 0, role);
-    return send(res, 200, { rows, more: rows.length === 5000 });
+    return send(res, 200, { rows, more: rows.length === PAGE });
   }
   if (url.pathname === '/api/write' && req.method === 'POST') {
     const b = await body(req);
@@ -193,8 +200,9 @@ const server = http.createServer(async (req, res) => {
     }
     fs.readFile(f, (err, data) => {
       if (err) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('Not found'); }
-      res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' });
-      res.end(data);
+      const z = /\.(html|js|css|svg|json)$/.test(f) ? gz(res, data) : { buf: data, h: {} };
+      res.writeHead(200, Object.assign({ 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' }, z.h));
+      res.end(z.buf);
     });
   } catch (e) {
     if (typeof e === 'number') return send(res, e, { error: 'Bad request' });
